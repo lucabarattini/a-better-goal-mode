@@ -282,3 +282,8 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   northamerica-northeast1, push on ^main$, cloudbuild.yaml. The roles granted earlier to
   976293701778-compute@developer.gserviceaccount.com are unused and can be removed after the first
   good deploy.
+- 2026-12-03 FIRST DEPLOY OK (build 4ef84bc7, commit d6c490e): build, push, deploy all SUCCESS.
+  URL: https://a-better-goal-mode-976293701778.us-central1.run.app (also
+  https://a-better-goal-mode-7iki5nh3va-uc.a.run.app). /health ok, X-Robots-Tag noindex, public access
+  allowed by the org. Over the live WebSocket the demo papers load from GCS: 21 ingested files and
+  notes.md. Not yet tested online: a full agent run, the MCP endpoint with the evaluator token.
