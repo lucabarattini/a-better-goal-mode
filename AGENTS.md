@@ -241,3 +241,10 @@ Pending (need the owner):
 - BLOCKER found: the AWS account can call only Claude Haiku 4.5 on Bedrock. Opus 5, Opus 5.5,
   Sonnet 5 and Sonnet 5.5 return 403 "not available for this account" in us-east-1 and us-east-2.
   The demo agent and the Opus reading notes need another route (owner decision pending).
+- Claude route decided: Claude Platform on AWS (Anthropic API billed through AWS Marketplace).
+  Agent SDK env: CLAUDE_CODE_USE_ANTHROPIC_AWS=1, ANTHROPIC_AWS_API_KEY (secret),
+  ANTHROPIC_AWS_WORKSPACE_ID=wrkspc_012NWq31mGFFVSVqtaFxqf6t, AWS_REGION from ABGM_CLAUDE_REGION
+  (us-east-1). Model IDs are the direct API IDs: claude-opus-5 (ABGM_OPUS_MODEL), claude-sonnet-5-5,
+  claude-haiku-4-5-20251001. scripts/config.build_agent_env() uses it when ANTHROPIC_AWS_API_KEY is
+  set, else falls back to Bedrock. Tested live: Opus 5 answers; one paper's notes took 72 s and
+  covered 10/10 pages. Kimi K3 critic stays on Bedrock (Converse, us-east-1).

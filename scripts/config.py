@@ -63,22 +63,31 @@ def build_server_credentials():
     return values
 
 
-# ----- Environment for the Claude Code process: Claude on Bedrock with the shared key -----
+# ----- Environment for the Claude Code process: Claude Platform on AWS if its key is set, else Bedrock -----
 def build_agent_env():
-    env = {
-        "CLAUDE_CODE_USE_BEDROCK": "1",
-        "AWS_REGION": os.environ.get("AWS_REGION", "us-east-2"),
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": os.environ.get("ANTHROPIC_DEFAULT_OPUS_MODEL", "us.anthropic.claude-opus-5"),
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": os.environ.get(
-            "ANTHROPIC_DEFAULT_SONNET_MODEL", "us.anthropic.claude-sonnet-5"
-        ),
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": os.environ.get(
-            "ANTHROPIC_DEFAULT_HAIKU_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
-        ),
-        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-        "DISABLE_AUTOUPDATER": "1",
-    }
-    if os.environ.get("AWS_BEARER_TOKEN_BEDROCK"):
-        env["AWS_BEARER_TOKEN_BEDROCK"] = os.environ["AWS_BEARER_TOKEN_BEDROCK"]
+    common = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1"}
 
-    return env
+    if os.environ.get("ANTHROPIC_AWS_API_KEY"):
+        return {
+            **common,
+            "CLAUDE_CODE_USE_ANTHROPIC_AWS": "1",
+            "CLAUDE_CODE_USE_BEDROCK": "0",
+            "ANTHROPIC_AWS_API_KEY": os.environ["ANTHROPIC_AWS_API_KEY"],
+            "ANTHROPIC_AWS_WORKSPACE_ID": os.environ.get("ANTHROPIC_AWS_WORKSPACE_ID", ""),
+            "AWS_REGION": os.environ.get("ABGM_CLAUDE_REGION", "us-east-1"),
+            "ANTHROPIC_DEFAULT_OPUS_MODEL": os.environ.get("ABGM_OPUS_MODEL", "claude-opus-5"),
+            "ANTHROPIC_DEFAULT_SONNET_MODEL": os.environ.get("ABGM_SONNET_MODEL", "claude-sonnet-5-5"),
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL": os.environ.get("ABGM_HAIKU_MODEL", "claude-haiku-4-5-20251001"),
+        }
+
+    return {
+        **common,
+        "CLAUDE_CODE_USE_BEDROCK": "1",
+        "AWS_BEARER_TOKEN_BEDROCK": os.environ.get("AWS_BEARER_TOKEN_BEDROCK", ""),
+        "AWS_REGION": os.environ.get("ABGM_CLAUDE_REGION", os.environ.get("AWS_REGION", "us-east-2")),
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": os.environ.get("ABGM_OPUS_MODEL", "us.anthropic.claude-opus-5"),
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": os.environ.get("ABGM_SONNET_MODEL", "us.anthropic.claude-sonnet-5-5"),
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": os.environ.get(
+            "ABGM_HAIKU_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+        ),
+    }

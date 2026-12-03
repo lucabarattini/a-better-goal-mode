@@ -3,6 +3,7 @@ substitutions:
   _SERVICE: a-better-goal-mode
   _REPOSITORY: abgm
   _BUCKET: ${PROJECT_ID}-abgm-cache
+  _WORKSPACE_ID: wrkspc_012NWq31mGFFVSVqtaFxqf6t
   _SERVICE_ACCOUNT: abgm-runner@${PROJECT_ID}.iam.gserviceaccount.com
 
 options:
@@ -41,8 +42,8 @@ steps:
       - --timeout=3600
       - --max-instances=2
       - --session-affinity
-      - --set-env-vars=AWS_REGION=us-east-2,ABGM_CACHE_BUCKET=${_BUCKET},ANTHROPIC_DEFAULT_OPUS_MODEL=us.anthropic.claude-opus-5,ABGM_BEDROCK_MODEL=us.moonshotai.kimi-k3,ABGM_BEDROCK_REGION=us-east-1
-      - --set-secrets=ACCESS_TOKEN=ACCESS_TOKEN:latest,AWS_BEARER_TOKEN_BEDROCK=AWS_BEARER_TOKEN_BEDROCK:latest,DATALAB_API_KEY=DATALAB_API_KEY:latest
+      - --set-env-vars=AWS_REGION=us-east-2,ABGM_CACHE_BUCKET=${_BUCKET},ABGM_CLAUDE_REGION=us-east-1,ABGM_OPUS_MODEL=claude-opus-5,ANTHROPIC_AWS_WORKSPACE_ID=${_WORKSPACE_ID},ABGM_BEDROCK_MODEL=us.moonshotai.kimi-k3,ABGM_BEDROCK_REGION=us-east-1
+      - --set-secrets=ACCESS_TOKEN=ACCESS_TOKEN:latest,AWS_BEARER_TOKEN_BEDROCK=AWS_BEARER_TOKEN_BEDROCK:latest,DATALAB_API_KEY=DATALAB_API_KEY:latest,ANTHROPIC_AWS_API_KEY=ANTHROPIC_AWS_API_KEY:latest
 
 images:
   - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${SHORT_SHA}
