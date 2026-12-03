@@ -1,0 +1,43 @@
+[project]
+name = "a-better-goal-mode"
+version = "0.1.0"
+description = "A skill that reads every paper, asks, answers with tagged claims, checks citations in code, and gets a cross-model critique."
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+server = [
+    "fastmcp>=4.2,<4.3",
+    "claude-agent-sdk",
+    "google-cloud-storage",
+    "python-multipart",
+    "uvicorn[standard]",
+]
+dev = [
+    "pytest",
+    "ruff",
+    "pypdf",
+    "pyyaml",
+    "httpx",
+]
+
+[tool.uv]
+default-groups = ["server", "dev"]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E203"]
+
+[tool.pytest.ini_options]
+testpaths = ["test.py"]
+python_files = ["test.py"]
+pythonpath = [".", ".claude/skills/a-better-goal-mode"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["main", "server", "scripts"]
