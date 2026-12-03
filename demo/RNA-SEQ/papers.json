@@ -2,7 +2,7 @@
  "source": "nissle-scout/00_development-only/Papers",
  "papers": [
   {
-   "filename": "1st.pdf",
+   "filename": "Predicting-bacterial-transcription-units-using-sequence-and-expression-data.pdf",
    "sha256": "3f24d4129d1396361f6a48f39af8840357476918ec8d74da090208b372a396fc",
    "pages": 10,
    "bytes": 141547,
@@ -11,7 +11,7 @@
    "slug": "Predicting-bacterial-transcription-units-using-sequence-and-expression-data-3f24d4"
   },
   {
-   "filename": "2026.10.18.759981.full.pdf",
+   "filename": "GBactPro-cross-species-bacterial-promoter-prediction-using-element-resolved.pdf",
    "sha256": "db522992158e219da68cb5bc93d39d405318709c004c169fcfa46d7e1f066e53",
    "pages": 16,
    "bytes": 1635001,
@@ -20,7 +20,7 @@
    "slug": "GBactPro-cross-species-bacterial-promoter-prediction-using-element-resolved-db5229"
   },
   {
-   "filename": "2605.25242v2.pdf",
+   "filename": "C3P-Contrastive-promoter-protein-pretraining-yields-representations-capturing.pdf",
    "sha256": "dc32fcd3c1da059bc797bc10e0c99226ff12f3bdb5f4c7fda117cbba941981c6",
    "pages": 34,
    "bytes": 830388,
@@ -29,7 +29,7 @@
    "slug": "C3P-Contrastive-promoter-protein-pretraining-yields-representations-capturing-dc32fc"
   },
   {
-   "filename": "2nd.pdf",
+   "filename": "Benchmarking-transcription-factor-binding-site-prediction-models-a-comparative.pdf",
    "sha256": "0125a3268404bc7721b4b738307504b8821e2f366ffd560daf4435aab27dc2a0",
    "pages": 18,
    "bytes": 2513167,
@@ -38,7 +38,7 @@
    "slug": "Benchmarking-transcription-factor-binding-site-prediction-models-a-comparative-0125a3"
   },
   {
-   "filename": "3rd-supplementary-material.pdf",
+   "filename": "S1-Supplementary-Methods.pdf",
    "sha256": "1115448dbadcda64bab4bb4a015e642dca47b236e64c55a46e90e979e87d3e72",
    "pages": 11,
    "bytes": 5680594,
@@ -47,7 +47,7 @@
    "slug": "S1-Supplementary-Methods-111544"
   },
   {
-   "filename": "3rd.pdf",
+   "filename": "An-end-to-end-computational-framework-for-Record-seq-transcriptional-recording.pdf",
    "sha256": "52b5932471ec8b9e16ec118e5b718a08703cf1aaff8d1b8cd905401176166226",
    "pages": 8,
    "bytes": 2784071,
@@ -56,7 +56,7 @@
    "slug": "An-end-to-end-computational-framework-for-Record-seq-transcriptional-recording-52b593"
   },
   {
-   "filename": "4th.pdf",
+   "filename": "DNA-aware-evaluation-and-debiasing-of-sequence-to-function-models.pdf",
    "sha256": "e23c61f9076a4ff82bb73368d94fad853d4b2813478b59a8504edb53cbaf312a",
    "pages": 10,
    "bytes": 4424613,
@@ -65,7 +65,7 @@
    "slug": "DNA-aware-evaluation-and-debiasing-of-sequence-to-function-models-e23c61"
   },
   {
-   "filename": "Genome Res.-2014-Balwierz-869-84.pdf",
+   "filename": "ISMARA-automated-modeling-of-genomic-signals-as-a-democracy-of-regulatory-motifs.pdf",
    "sha256": "80125867ea861c8c8a12d2ff3f8261766270e6f9df85ea1f3ae6709d0af30a0d",
    "pages": 17,
    "bytes": 1468956,
@@ -74,7 +74,7 @@
    "slug": "ISMARA-automated-modeling-of-genomic-signals-as-a-democracy-of-regulatory-motifs-801258"
   },
   {
-   "filename": "Microbial Biotechnology - 2026 - Corbín‐Agustí - Incorporation of Cryptic Plasmid Energetics Improves Genome‐Scale.pdf",
+   "filename": "Incorporation-of-Cryptic-Plasmid-Energetics-Improves-Genome-Scale-Metabolic.pdf",
    "sha256": "ae1bd9880e605b4e491a7545997f52f38e5d617bcedf24ba4253b371e869e1cd",
    "pages": 18,
    "bytes": 2040756,
@@ -83,7 +83,7 @@
    "slug": "Incorporation-of-Cryptic-Plasmid-Energetics-Improves-Genome-Scale-Metabolic-ae1bd9"
   },
   {
-   "filename": "Molecular Microbiology - 2002 - Yang - Structure of the Lrp‐regulated serA promoter of Escherichia coli K‐12.pdf",
+   "filename": "Structure-of-the-Lrp-regulated-serA-promoter-of-Escherichia-coli-K-12.pdf",
    "sha256": "d77de7da09cd60a730bbf5ef632d6898d04dcf4a262201964c2c7d2c1edc17ba",
    "pages": 11,
    "bytes": 922746,
@@ -92,7 +92,7 @@
    "slug": "Structure-of-the-Lrp-regulated-serA-promoter-of-Escherichia-coli-K-12-d77de7"
   },
   {
-   "filename": "Protein Science - July 1992 - Mauzy - Structural and functional analyses of the repressor  RbsR  of the ribose operon of.pdf",
+   "filename": "Structural-and-functional-analyses-of-the-repressor-RbsR-of-the-ribose-operon-of.pdf",
    "sha256": "63288361f44d2c03854ce174f67d40f660a580eb0e18e8962bba934a4058e304",
    "pages": 12,
    "bytes": 5651104,
@@ -101,7 +101,7 @@
    "slug": "Structural-and-functional-analyses-of-the-repressor-RbsR-of-the-ribose-operon-of-632883"
   },
   {
-   "filename": "bbae398.pdf",
+   "filename": "CAPE-a-deep-learning-framework-with-Chaos-Attention-net-for-Promoter-Evolution.pdf",
    "sha256": "ccbf66bcc9108bd46f4fbfbe8cae9aa9964f58bc82fb75a7fae87bbeb93dd86b",
    "pages": 12,
    "bytes": 1519602,
@@ -110,7 +110,7 @@
    "slug": "CAPE-a-deep-learning-framework-with-Chaos-Attention-net-for-Promoter-Evolution-ccbf66"
   },
   {
-   "filename": "bbag534.pdf",
+   "filename": "DDTRN-predicting-bacterial-transcriptional-regulatory-networks-based-on-gene.pdf",
    "sha256": "c67302095130e08b266383601d2d84911a3c8da36ade995e9a8343c8ef3b37d1",
    "pages": 13,
    "bytes": 2396326,
@@ -119,16 +119,7 @@
    "slug": "DDTRN-predicting-bacterial-transcriptional-regulatory-networks-based-on-gene-c67302"
   },
   {
-   "filename": "btag479_supplementary_data.pdf",
-   "sha256": "1115448dbadcda64bab4bb4a015e642dca47b236e64c55a46e90e979e87d3e72",
-   "pages": 11,
-   "bytes": 5680594,
-   "title": "btag479_supplementary_data",
-   "license": "to verify",
-   "duplicate_of": "3rd-supplementary-material.pdf"
-  },
-  {
-   "filename": "fmicb-14-1331233.pdf",
+   "filename": "ProkBERT-family-genomic-language-models-for-microbiome-applications.pdf",
    "sha256": "8a49abe56503fd54418534dc6d9eea22d89279e918d547ccd3bd94a23fb82728",
    "pages": 19,
    "bytes": 2344385,
@@ -137,7 +128,7 @@
    "slug": "ProkBERT-family-genomic-language-models-for-microbiome-applications-8a49ab"
   },
   {
-   "filename": "gkaa810.pdf",
+   "filename": "iModulonDB-a-knowledgebase-of-microbial-transcriptional-regulation-derived-from.pdf",
    "sha256": "3fa7829b9237085a380f6cb30cbd78240f6a2a497ae48b8805691e0e54de5c58",
    "pages": 9,
    "bytes": 2296865,
@@ -146,7 +137,7 @@
    "slug": "iModulonDB-a-knowledgebase-of-microbial-transcriptional-regulation-derived-from-3fa782"
   },
   {
-   "filename": "gkag122.pdf",
+   "filename": "Design-prokaryotic-cis-regulatory-elements-using-language-model.pdf",
    "sha256": "aeaa2979fda73b02e436dafabe0483359752e1f0d2304a85a0c09edc6e62f0c6",
    "pages": 15,
    "bytes": 4376943,
@@ -155,7 +146,7 @@
    "slug": "Design-prokaryotic-cis-regulatory-elements-using-language-model-aeaa29"
   },
   {
-   "filename": "journal.pcbi.1012546.pdf",
+   "filename": "iModulonMiner-and-PyModulon-Software-for-unsupervised-mining-of-gene-expression.pdf",
    "sha256": "969262614db0fc70bab138536129fc0f683905b309e5756a5740907c34e83cc2",
    "pages": 15,
    "bytes": 2286496,
@@ -164,7 +155,7 @@
    "slug": "iModulonMiner-and-PyModulon-Software-for-unsupervised-mining-of-gene-expression-969262"
   },
   {
-   "filename": "s41467-022-32829-5.pdf",
+   "filename": "Automated-model-predictive-design-of-synthetic-promoters-to-control.pdf",
    "sha256": "69a3beedc20e54aa2a1221f65c750beb2d4b6ee3b1d87a5e217c8be4ab5eafa4",
    "pages": 15,
    "bytes": 2868186,
@@ -173,7 +164,7 @@
    "slug": "Automated-model-predictive-design-of-synthetic-promoters-to-control-69a3be"
   },
   {
-   "filename": "s41467-023-38033-3.pdf",
+   "filename": "Robustness-and-innovation-in-synthetic-genotype-networks.pdf",
    "sha256": "00b3b5c8dee1290cb989f8f2c8125ab8be6d26fc9ecb95626cd41b673cb2ab89",
    "pages": 17,
    "bytes": 1936047,
@@ -182,7 +173,7 @@
    "slug": "Robustness-and-innovation-in-synthetic-genotype-networks-00b3b5"
   },
   {
-   "filename": "s41467-026-72837-3.pdf",
+   "filename": "PromoterAtlas-decoding-regulatory-sequences-across-Gammaproteobacteria-using-a.pdf",
    "sha256": "2f7e742acaf92597f3a867113613e9a20eae95261b6a33eb0a318c9eb1a5d0a4",
    "pages": 12,
    "bytes": 3260074,
@@ -191,7 +182,7 @@
    "slug": "PromoterAtlas-decoding-regulatory-sequences-across-Gammaproteobacteria-using-a-2f7e74"
   },
   {
-   "filename": "s41587-025-02623-x.pdf",
+   "filename": "The-emerging-landscape-of-engineered-bacteria-cancer-therapies.pdf",
    "sha256": "0423d220eb89b060a6e1699feaa5bc1342c042f8bd0956de8562fe7ccb9096b7",
    "pages": 5,
    "bytes": 1676034,

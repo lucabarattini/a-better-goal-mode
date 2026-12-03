@@ -5,6 +5,9 @@ description = "A skill that reads every paper, asks, answers with tagged claims,
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+abgm-server = "server.app:main"
+
 [dependency-groups]
 server = [
     "fastmcp>=4.2,<4.3",

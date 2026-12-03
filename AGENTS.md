@@ -235,3 +235,9 @@ Pending (need the owner):
   cached file with that wrong title was rebuilt from its pages; papers.json now has real titles.
 - PDF renaming: hyphenated names (owner choice), waiting for the owner to confirm the titles.
 - Docker image builds locally (1.1 GB). Local run: `uv sync` then `uv run python -m server.app`.
+- 2026-12-03: owner said "autorizzo tutto". Source PDFs in nissle-scout renamed with hyphenated
+  titles, duplicate btag479_supplementary_data.pdf deleted, papers.json updated (21 entries).
+  `uv run abgm-server` added as a shortcut ([project.scripts]).
+- BLOCKER found: the AWS account can call only Claude Haiku 4.5 on Bedrock. Opus 5, Opus 5.5,
+  Sonnet 5 and Sonnet 5.5 return 403 "not available for this account" in us-east-1 and us-east-2.
+  The demo agent and the Opus reading notes need another route (owner decision pending).
