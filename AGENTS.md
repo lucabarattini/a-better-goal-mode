@@ -270,3 +270,8 @@ UI redesign (next task): owner wants a "100x" site inspired by 21st.dev componen
 owner is logged in to 21st.dev and will restart Claude Code so a 21st.dev MCP connects; the free
 plan allows about 3 copy prompts per day, so use them sparingly. Do not use the Pencil browser for
 this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (web/).
+- Notes seed finished: 21/21 Opus 5 notes, every paper with full page coverage (no retries).
+  Bucket lifecycle rule verified (30 days on ingested/, notes/, pdfs/, usage/). Cloud Build SA roles
+  and serviceAccountUser on abgm-runner verified. Remaining: owner uploads the demo cache with
+  `gcloud storage rsync -r ~/.cache/a-better-goal-mode/server/demo gs://agentic-ai-for-data-science-abgm-cache/demo`
+  and creates the GitHub trigger; then the first deploy by push.
