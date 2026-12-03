@@ -18,7 +18,7 @@ async def run_server_critic(answer, pages_text="", data=""):
 
     messages = skill.build_critic_messages(answer, pages_text, data)
     secrets = skill.list_loaded_secrets(credentials)
-    text = await asyncio.to_thread(skill.request_chat_completion, base, api_key, model, messages, secrets)
+    text = await asyncio.to_thread(skill.request_critic_reply, "bedrock", base, api_key, model, messages, secrets)
 
     return skill.parse_critique(text)
 

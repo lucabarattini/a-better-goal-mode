@@ -220,3 +220,18 @@ Pending (need the owner):
   Done together step by step; nothing created yet.
 - Docker image not built locally yet (Docker daemon was not running).
 - A real demo run with the model (costs a few USD) after the cache is seeded.
+
+## 2026-12-03 Checkpoint 3: demo corpus converted, Kimi K3 critic
+- Owner approved Datalab: the 21 unique demo PDFs are converted (seed --no-notes) into the local
+  cache ~/.cache/a-better-goal-mode/server/demo/. Page counts all match, 0 injection flags.
+  Opus reading notes are NOT generated yet (needs the owner's go). Upload to GCS once the bucket exists.
+- Critic model (owner choice): Kimi K3 on Bedrock in us-east-1. It only works through the
+  inference profile us.moonshotai.kimi-k3 and the Bedrock Converse API
+  (bedrock-runtime.<region>.amazonaws.com/model/<id>/converse, bearer API key). bedrock-mantle
+  does not list K3 or K3.1; the bare ID moonshotai.kimi-k3 is refused (no on-demand).
+  New config ABGM_BEDROCK_REGION (default us-east-1); Claude for the demo stays in us-east-2.
+  main.py: request_bedrock_converse() and request_critic_reply() pick the API by backend. Tested live.
+- pick_title skips headings made only of editorial words (RESEARCH ARTICLE OPEN ACCESS). The one
+  cached file with that wrong title was rebuilt from its pages; papers.json now has real titles.
+- PDF renaming: hyphenated names (owner choice), waiting for the owner to confirm the titles.
+- Docker image builds locally (1.1 GB). Local run: `uv sync` then `uv run python -m server.app`.

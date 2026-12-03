@@ -40,6 +40,7 @@ CONFIG_KEYS = (
     "AWS_REGION",
     "ABGM_SERVER_URL",
     "ABGM_CRITIC",
+    "ABGM_BEDROCK_REGION",
     "ABGM_BEDROCK_BASE_URL",
     "ABGM_BEDROCK_MODEL",
     "ABGM_KIMI_BASE_URL",
@@ -87,6 +88,25 @@ JUNK_HEADINGS = re.compile(
     r"plos computational biology|briefings in bioinformatics)$",
     re.IGNORECASE,
 )
+JUNK_HEADING_WORDS = {
+    "research",
+    "article",
+    "articles",
+    "open",
+    "access",
+    "original",
+    "paper",
+    "letter",
+    "review",
+    "brief",
+    "communication",
+    "report",
+    "check",
+    "for",
+    "updates",
+    "perspective",
+    "methods",
+}
 JUNK_META_TITLE = re.compile(
     r"(^untitled|^microsoft word|^document\d*$|\.(pdf|docx?|tex|dvi|indd)$|^\S+$|\d+\.\.\d+)",
     re.IGNORECASE,
@@ -209,7 +229,8 @@ def pick_title(marker_md, pdf_meta_title, filename):
 
     for match in HEADING_RE.finditer(head):
         candidate = clean_inline_markdown(match.group(1))
-        if len(candidate.split()) >= 3 and not JUNK_HEADINGS.match(candidate):
+        words = set(candidate.lower().split())
+        if len(words) >= 3 and not JUNK_HEADINGS.match(candidate) and not words <= JUNK_HEADING_WORDS:
             return candidate
 
     meta = clean_inline_markdown(pdf_meta_title or "")
@@ -1065,9 +1086,9 @@ def choose_critic_backend(credentials):
 # ----- Endpoint, key and model of an OpenAI-compatible critic backend -----
 def get_critic_endpoint(backend, credentials):
     if backend == "bedrock":
-        region = credentials.get("AWS_REGION", "us-east-1")
-        base = credentials.get("ABGM_BEDROCK_BASE_URL", f"https://bedrock-mantle.{region}.api.aws/v1")
-        model = credentials.get("ABGM_BEDROCK_MODEL", "moonshotai.kimi-k2.5")
+        region = credentials.get("ABGM_BEDROCK_REGION", "us-east-1")
+        base = credentials.get("ABGM_BEDROCK_BASE_URL", f"https://bedrock-runtime.{region}.amazonaws.com")
+        model = credentials.get("ABGM_BEDROCK_MODEL", "us.moonshotai.kimi-k3")
         return base, credentials.get("AWS_BEARER_TOKEN_BEDROCK"), model
     if backend == "kimi":
         base = credentials.get("ABGM_KIMI_BASE_URL", "https://api.moonshot.ai/v1")
@@ -1096,6 +1117,35 @@ def request_chat_completion(base, api_key, model, messages, secrets):
         raise AbortError("Unexpected reply shape from the critic") from None
 
 
+# ----- Ask Bedrock through the Converse API (inference profiles such as us.moonshotai.kimi-k3) -----
+def request_bedrock_converse(base, api_key, model, messages, secrets):
+    system = [{"text": item["content"]} for item in messages if item["role"] == "system"]
+    turns = [
+        {"role": item["role"], "content": [{"text": item["content"]}]} for item in messages if item["role"] != "system"
+    ]
+    body = json.dumps({"system": system, "messages": turns, "inferenceConfig": {"maxTokens": 8000}}).encode()
+    if len(body) > CRITIC_MAX_PAYLOAD + 16384:
+        raise AbortError("Critic payload is larger than 200 KB")
+
+    url = f"{base.rstrip('/')}/model/{urllib.parse.quote(model, safe='')}/converse"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    reply = send_http_request("POST", url, headers, body, secrets=secrets, timeout=180)
+
+    try:
+        blocks = reply["output"]["message"]["content"]
+    except (KeyError, TypeError):
+        raise AbortError("Unexpected reply shape from Bedrock") from None
+    return "".join(block.get("text", "") for block in blocks if isinstance(block, dict))
+
+
+# ----- Send the critic messages to the right API for the backend -----
+def request_critic_reply(backend, base, api_key, model, messages, secrets):
+    if backend == "bedrock":
+        return request_bedrock_converse(base, api_key, model, messages, secrets)
+
+    return request_chat_completion(base, api_key, model, messages, secrets)
+
+
 # ----- Run the critic on an answer and return verified findings -----
 def run_critic(answer, pages_by_slug, credentials, data=""):
     backend = choose_critic_backend(credentials)
@@ -1120,7 +1170,7 @@ def run_critic(answer, pages_by_slug, credentials, data=""):
     size = len(json.dumps(messages).encode()) / 1024
     print(f"critic: sending {size:.1f} KB to {check_url(base)} ({model})", flush=True)
 
-    text = request_chat_completion(base, api_key, model, messages, secrets)
+    text = request_critic_reply(backend, base, api_key, model, messages, secrets)
     return backend, verify_critique(parse_critique(text), pages_by_slug)
 
 

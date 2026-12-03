@@ -111,7 +111,7 @@ textarea { width: 100%; resize: vertical; }
 .tree .file { padding: 1px 4px 1px 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .flow { overflow: auto; padding: 16px 20px; font-family: var(--mono); font-size: 13px; }
-.flow .status { color: var(--text-secondary); }
+.flow .status, .flow .placeholder { color: var(--text-secondary); }
 .flow .error { color: var(--bad); }
 .flow .tool { margin: 2px 0; }
 .flow .tool::before { content: "* "; color: var(--good); }
@@ -138,9 +138,9 @@ textarea { width: 100%; resize: vertical; }
 .sev-REVISE { color: var(--warn); font-weight: 700; }
 .sev-NOTE { color: var(--text-secondary); font-weight: 700; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-pre { background: var(--surface-2); padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; font-family: var(--mono); }
+pre { background: var(--surface-2); padding: 10px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; font-family: var(--mono); }
 
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .chart { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }

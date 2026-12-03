@@ -8,5 +8,5 @@
   "license": "MIT",
   "keywords": ["research", "papers", "citations", "critic", "rna-seq"],
   "skills": ["./.claude/skills/"],
-  "network": { "hosts": ["www.datalab.to", "bedrock-mantle.us-east-2.api.aws", "api.moonshot.ai", "api.deepseek.com"] }
+  "network": { "hosts": ["www.datalab.to", "bedrock-runtime.us-east-1.amazonaws.com", "api.moonshot.ai", "api.deepseek.com"] }
 }

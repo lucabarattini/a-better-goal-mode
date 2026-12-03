@@ -141,6 +141,9 @@ def test_pick_title():
     assert skill.pick_title("no heading", "A real metadata title here", "x.pdf") == "A real metadata title here"
     assert skill.pick_title("no heading", "btg1003.tex", "1st.pdf") == "1st"
     assert skill.pick_title("no heading", "genome169508 869..884", "gr.pdf") == "gr"
+    assert skill.pick_title("# RESEARCH ARTICLE OPEN ACCESS\n\n# Plasmid energetics in Nissle\n", "", "x.pdf") == (
+        "Plasmid energetics in Nissle"
+    )
 
 
 # ----- Marker and Datalab page separators both split into pages by page_id -----
@@ -549,3 +552,25 @@ def test_github_url_filter():
     assert not GITHUB_URL.match("https://github.com/owner/repo/../../x")
     assert not GITHUB_URL.match("file:///etc")
     assert not GITHUB_URL.match("https://gitlab.com/owner/repo")
+
+
+# ----- Bedrock critic: Converse API on an inference profile, reasoning blocks ignored -----
+def test_critic_bedrock_converse(project, fake_server, monkeypatch, capsys):
+    for key in skill.SECRET_KEYS + skill.CONFIG_KEYS:
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(skill, "CREDENTIALS_PATH", project / "none")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "bedrock-key-123456")
+    monkeypatch.setenv("ABGM_BEDROCK_BASE_URL", fake_server["url"])
+    finding = [{"claim": "x", "severity": "NOTE", "problem": "p", "evidence": "", "fix": "f"}]
+    content = [{"reasoningContent": {"reasoningText": {"text": "[thinking]"}}}, {"text": json.dumps(finding)}]
+    fake_server["body"] = {"output": {"message": {"role": "assistant", "content": content}}}
+    monkeypatch.setattr("sys.stdin", io.StringIO("[REASONING] x"))
+
+    assert skill.main(["critic", "--root", str(project)]) == 0
+    request = fake_server["requests"][0]
+    body = json.loads(request["body"])
+
+    assert request["path"] == "/model/us.moonshotai.kimi-k3/converse"
+    assert body["system"][0]["text"] == skill.CRITIC_SYSTEM_PROMPT
+    assert body["messages"][0]["role"] == "user"
+    assert "CRITIC: 0 BLOCK, 0 REVISE, 1 NOTE" in capsys.readouterr().out

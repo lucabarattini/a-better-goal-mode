@@ -6,8 +6,9 @@
    "sha256": "3f24d4129d1396361f6a48f39af8840357476918ec8d74da090208b372a396fc",
    "pages": 10,
    "bytes": 141547,
-   "title": "1st",
-   "license": "to verify"
+   "title": "Predicting bacterial transcription units using sequence and expression data",
+   "license": "to verify",
+   "slug": "Predicting-bacterial-transcription-units-using-sequence-and-expression-data-3f24d4"
   },
   {
    "filename": "2026.10.18.759981.full.pdf",
@@ -15,7 +16,8 @@
    "pages": 16,
    "bytes": 1635001,
    "title": "GBactPro: cross-species bacterial promoter prediction using element-resolved promoter definitions",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "GBactPro-cross-species-bacterial-promoter-prediction-using-element-resolved-db5229"
   },
   {
    "filename": "2605.25242v2.pdf",
@@ -23,23 +25,26 @@
    "pages": 34,
    "bytes": 830388,
    "title": "C3P: Contrastive promoter-protein pretraining yields representations capturing bacterial gene regulation",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "C3P-Contrastive-promoter-protein-pretraining-yields-representations-capturing-dc32fc"
   },
   {
    "filename": "2nd.pdf",
    "sha256": "0125a3268404bc7721b4b738307504b8821e2f366ffd560daf4435aab27dc2a0",
    "pages": 18,
    "bytes": 2513167,
-   "title": "2nd",
-   "license": "to verify"
+   "title": "Benchmarking transcription factor binding site prediction models: a comparative analysis on synthetic and biological data",
+   "license": "to verify",
+   "slug": "Benchmarking-transcription-factor-binding-site-prediction-models-a-comparative-0125a3"
   },
   {
    "filename": "3rd-supplementary-material.pdf",
    "sha256": "1115448dbadcda64bab4bb4a015e642dca47b236e64c55a46e90e979e87d3e72",
    "pages": 11,
    "bytes": 5680594,
-   "title": "3rd-supplementary-material",
-   "license": "to verify"
+   "title": "S1. Supplementary Methods",
+   "license": "to verify",
+   "slug": "S1-Supplementary-Methods-111544"
   },
   {
    "filename": "3rd.pdf",
@@ -47,7 +52,8 @@
    "pages": 8,
    "bytes": 2784071,
    "title": "An end-to-end computational framework for “Record-seq” transcriptional recording data",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "An-end-to-end-computational-framework-for-Record-seq-transcriptional-recording-52b593"
   },
   {
    "filename": "4th.pdf",
@@ -55,31 +61,35 @@
    "pages": 10,
    "bytes": 4424613,
    "title": "DNA-aware evaluation and debiasing of sequence-to-function models",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "DNA-aware-evaluation-and-debiasing-of-sequence-to-function-models-e23c61"
   },
   {
    "filename": "Genome Res.-2014-Balwierz-869-84.pdf",
    "sha256": "80125867ea861c8c8a12d2ff3f8261766270e6f9df85ea1f3ae6709d0af30a0d",
    "pages": 17,
    "bytes": 1468956,
-   "title": "Genome Res.-2014-Balwierz-869-84",
-   "license": "to verify"
+   "title": "ISMARA: automated modeling of genomic signals as a democracy of regulatory motifs",
+   "license": "to verify",
+   "slug": "ISMARA-automated-modeling-of-genomic-signals-as-a-democracy-of-regulatory-motifs-801258"
   },
   {
    "filename": "Microbial Biotechnology - 2026 - Corbín‐Agustí - Incorporation of Cryptic Plasmid Energetics Improves Genome‐Scale.pdf",
    "sha256": "ae1bd9880e605b4e491a7545997f52f38e5d617bcedf24ba4253b371e869e1cd",
    "pages": 18,
    "bytes": 2040756,
-   "title": "Incorporation of Cryptic Plasmid Energetics Improves Genome‐Scale Metabolic Predictions in Probiotic E. coli Nissle 1917",
-   "license": "to verify"
+   "title": "Incorporation of Cryptic Plasmid Energetics Improves Genome-Scale Metabolic Predictions in Probiotic E. coli Nissle 1917",
+   "license": "to verify",
+   "slug": "Incorporation-of-Cryptic-Plasmid-Energetics-Improves-Genome-Scale-Metabolic-ae1bd9"
   },
   {
    "filename": "Molecular Microbiology - 2002 - Yang - Structure of the Lrp‐regulated serA promoter of Escherichia coli K‐12.pdf",
    "sha256": "d77de7da09cd60a730bbf5ef632d6898d04dcf4a262201964c2c7d2c1edc17ba",
    "pages": 11,
    "bytes": 922746,
-   "title": "Structure of the Lrp‐regulated serA promoter of Escherichia coli K‐12",
-   "license": "to verify"
+   "title": "Structure of the Lrp-regulated serA promoter of Escherichia coli K-12",
+   "license": "to verify",
+   "slug": "Structure-of-the-Lrp-regulated-serA-promoter-of-Escherichia-coli-K-12-d77de7"
   },
   {
    "filename": "Protein Science - July 1992 - Mauzy - Structural and functional analyses of the repressor  RbsR  of the ribose operon of.pdf",
@@ -87,7 +97,8 @@
    "pages": 12,
    "bytes": 5651104,
    "title": "Structural and functional analyses of the repressor, RbsR, of the ribose operon of Escherichia coli",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "Structural-and-functional-analyses-of-the-repressor-RbsR-of-the-ribose-operon-of-632883"
   },
   {
    "filename": "bbae398.pdf",
@@ -95,7 +106,8 @@
    "pages": 12,
    "bytes": 1519602,
    "title": "CAPE: a deep learning framework with Chaos-Attention net for Promoter Evolution",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "CAPE-a-deep-learning-framework-with-Chaos-Attention-net-for-Promoter-Evolution-ccbf66"
   },
   {
    "filename": "bbag534.pdf",
@@ -103,7 +115,8 @@
    "pages": 13,
    "bytes": 2396326,
    "title": "DDTRN: predicting bacterial transcriptional regulatory networks based on gene sequences using dual descriptor",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "DDTRN-predicting-bacterial-transcriptional-regulatory-networks-based-on-gene-c67302"
   },
   {
    "filename": "btag479_supplementary_data.pdf",
@@ -120,15 +133,17 @@
    "pages": 19,
    "bytes": 2344385,
    "title": "ProkBERT family: genomic language models for microbiome applications",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "ProkBERT-family-genomic-language-models-for-microbiome-applications-8a49ab"
   },
   {
    "filename": "gkaa810.pdf",
    "sha256": "3fa7829b9237085a380f6cb30cbd78240f6a2a497ae48b8805691e0e54de5c58",
    "pages": 9,
    "bytes": 2296865,
-   "title": "gkaa810",
-   "license": "to verify"
+   "title": "iModulonDB: a knowledgebase of microbial transcriptional regulation derived from machine learning",
+   "license": "to verify",
+   "slug": "iModulonDB-a-knowledgebase-of-microbial-transcriptional-regulation-derived-from-3fa782"
   },
   {
    "filename": "gkag122.pdf",
@@ -136,7 +151,8 @@
    "pages": 15,
    "bytes": 4376943,
    "title": "Design prokaryotic cis-regulatory elements using language model",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "Design-prokaryotic-cis-regulatory-elements-using-language-model-aeaa29"
   },
   {
    "filename": "journal.pcbi.1012546.pdf",
@@ -144,7 +160,8 @@
    "pages": 15,
    "bytes": 2286496,
    "title": "iModulonMiner and PyModulon: Software for unsupervised mining of gene expression compendia",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "iModulonMiner-and-PyModulon-Software-for-unsupervised-mining-of-gene-expression-969262"
   },
   {
    "filename": "s41467-022-32829-5.pdf",
@@ -152,7 +169,8 @@
    "pages": 15,
    "bytes": 2868186,
    "title": "Automated model-predictive design of synthetic promoters to control transcriptional profiles in bacteria",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "Automated-model-predictive-design-of-synthetic-promoters-to-control-69a3be"
   },
   {
    "filename": "s41467-023-38033-3.pdf",
@@ -160,7 +178,8 @@
    "pages": 17,
    "bytes": 1936047,
    "title": "Robustness and innovation in synthetic genotype networks",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "Robustness-and-innovation-in-synthetic-genotype-networks-00b3b5"
   },
   {
    "filename": "s41467-026-72837-3.pdf",
@@ -168,7 +187,8 @@
    "pages": 12,
    "bytes": 3260074,
    "title": "PromoterAtlas: decoding regulatory sequences across Gammaproteobacteria using a transformer model",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "PromoterAtlas-decoding-regulatory-sequences-across-Gammaproteobacteria-using-a-2f7e74"
   },
   {
    "filename": "s41587-025-02623-x.pdf",
@@ -176,7 +196,8 @@
    "pages": 5,
    "bytes": 1676034,
    "title": "The emerging landscape of engineered bacteria cancer therapies",
-   "license": "to verify"
+   "license": "to verify",
+   "slug": "The-emerging-landscape-of-engineered-bacteria-cancer-therapies-0423d2"
   }
  ]
 }
