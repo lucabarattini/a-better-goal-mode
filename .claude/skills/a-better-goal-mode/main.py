@@ -22,7 +22,7 @@ import uuid
 from pathlib import Path
 
 VERSION = "0.1.0"
-DEFAULT_SERVER_URL = "https://a-better-goal-mode.run.app"
+DEFAULT_SERVER_URL = "https://abettergoalmode.cloud.run"
 CREDENTIALS_PATH = Path.home() / ".config" / "a-better-goal-mode" / "credentials"
 RESEARCH_DIR = ".research"
 INGESTED_DIR = "ingested-papers"

@@ -114,7 +114,8 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
   ABGM_CACHE_BUCKET)
 - Local critic: ABGM_CRITIC=bedrock|kimi|deepseek|server|off; auto order AWS_BEARER_TOKEN_BEDROCK,
   KIMI_API_KEY, DEEPSEEK_API_KEY, ABGM_TOKEN.
-- Deploy: push to main -> Cloud Build -> Cloud Run (project agentic-ai-for-data-science). Do not
+- Deploy: push to main -> Cloud Build -> Cloud Run (project agentic-ai-for-data-science).
+  Public URL: https://abettergoalmode.cloud.run (domain mapping, us-central1). Do not
   deploy by hand unless asked.
 
 ## Conventions
@@ -287,3 +288,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   https://a-better-goal-mode-7iki5nh3va-uc.a.run.app). /health ok, X-Robots-Tag noindex, public access
   allowed by the org. Over the live WebSocket the demo papers load from GCS: 21 ingested files and
   notes.md. Not yet tested online: a full agent run, the MCP endpoint with the evaluator token.
+- Short URL: owner created a Cloud Run domain mapping `abettergoalmode.cloud.run` (Google-provided
+  *.cloud.run vanity domain, no DNS needed, same as delphi.cloud.run). Pages and the /ws WebSocket
+  work on it after about a minute of propagation. main.py DEFAULT_SERVER_URL now points to it.
