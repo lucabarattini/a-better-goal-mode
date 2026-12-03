@@ -38,6 +38,7 @@ ignore = ["E203"]
 testpaths = ["test.py"]
 python_files = ["test.py"]
 pythonpath = [".", ".claude/skills/a-better-goal-mode"]
+addopts = "-p no:cacheprovider"
 
 [tool.ruff.lint.isort]
 known-first-party = ["main", "server", "scripts"]

@@ -86,7 +86,7 @@ HASH = "abcdef" + "0" * 58
 
 TITLES = [
     (
-        "Structure of the Lrp‐regulated serA promoter of Escherichia coli K‐12",
+        "Structure of the Lrp\u2010regulated serA promoter of Escherichia coli K\u201012",
         "Structure-of-the-Lrp-regulated-serA-promoter-of-Escherichia-coli-K-12-abcdef",
     ),
     (
@@ -94,20 +94,20 @@ TITLES = [
         "Structural-and-functional-analyses-of-the-repressor-RbsR-of-the-ribose-operon-of-abcdef",
     ),
     (
-        "Microbial Biotechnology - 2026 - Corbín‐Agustí - Incorporation of Cryptic Plasmid Energetics",
+        "Microbial Biotechnology - 2026 - Corb\u00edn\u2010Agust\u00ed - Incorporation of Cryptic Plasmid Energetics",
         "Microbial-Biotechnology-2026-Corbin-Agusti-Incorporation-of-Cryptic-Plasmid-abcdef",
     ),
-    ("The σ⁰ factor and σ^{54} promoters", "The-sigma0-factor-and-sigma-54-promoters-abcdef"),
-    ("Role of β-lactamase in E. coli’s resistance", "Role-of-beta-lactamase-in-E-colis-resistance-abcdef"),
-    ("Cell’s ‘quoted’ “double” title", "Cells-quoted-double-title-abcdef"),
-    ("5′ UTR and 3′ ends", "5-UTR-and-3-ends-abcdef"),
-    ("A µM study at 37 °C", "A-muM-study-at-37-deg-C-abcdef"),
+    ("The \u03c3\u2070 factor and \u03c3^{54} promoters", "The-sigma0-factor-and-sigma-54-promoters-abcdef"),
+    ("Role of \u03b2-lactamase in E. coli\u2019s resistance", "Role-of-beta-lactamase-in-E-colis-resistance-abcdef"),
+    ("Cell\u2019s \u2018quoted\u2019 \u201cdouble\u201d title", "Cells-quoted-double-title-abcdef"),
+    ("5\u2032 UTR and 3\u2032 ends", "5-UTR-and-3-ends-abcdef"),
+    ("A \u00b5M study at 37 \u00b0C", "A-muM-study-at-37-deg-C-abcdef"),
     ("R&D of 50% better promoters", "R-and-D-of-50-percent-better-promoters-abcdef"),
-    ("ΔlacZ mutants", "DeltalacZ-mutants-abcdef"),
+    ("\u0394lacZ mutants", "DeltalacZ-mutants-abcdef"),
     ("  --Leading and trailing--  ", "Leading-and-trailing-abcdef"),
     ("", "paper-abcdef"),
-    ("Naïve Bayes für Gene", "Naive-Bayes-fur-Gene-abcdef"),
-    ("日本語 title mix", "title-mix-abcdef"),
+    ("Na\u00efve Bayes f\u00fcr Gene", "Naive-Bayes-fur-Gene-abcdef"),
+    ("\u65e5\u672c\u8a9e title mix", "title-mix-abcdef"),
     ("A" * 120, "A" * 80 + "-abcdef"),
     ("word " * 30, "-".join(["word"] * 16) + "-abcdef"),
     (
@@ -115,11 +115,11 @@ TITLES = [
         "iModulonMiner-and-PyModulon-Software-for-unsupervised-mining-abcdef",
     ),
     (
-        "CAPE: a deep learning framework with Chaos‐Attention net",
+        "CAPE: a deep learning framework with Chaos\u2010Attention net",
         "CAPE-a-deep-learning-framework-with-Chaos-Attention-net-abcdef",
     ),
     ("Tab\tand\nnewline", "Tab-and-newline-abcdef"),
-    ("x−y – z — w", "x-y-z-w-abcdef"),
+    ("x\u2212y \u2013 z \u2014 w", "x-y-z-w-abcdef"),
 ]
 
 
@@ -167,10 +167,10 @@ def test_build_and_parse_ingested():
 
 # ----- Normalization removes typography, markup, ligatures and line-break hyphens -----
 def test_normalize():
-    raw = "The ﬁrst “gene” is *DE*‐like, see <sup>12</sup> and \\_x\\_ $p$ infor-\nmation"
+    raw = "The \ufb01rst \u201cgene\u201d is *DE*\u2010like, see <sup>12</sup> and \\_x\\_ $p$ infor-\nmation"
 
     assert skill.normalize(raw) == 'the first "gene" is de-like, see 12 and x p information'
-    assert skill.normalize("A  B\n\nC") == "a b c"
+    assert skill.normalize("A\u00a0\u00a0B\n\nC") == "a b c"
 
 
 # ----- Injection phrases are found, a bare mention of LLM is not -----
@@ -240,7 +240,7 @@ def test_check_citation_pass_and_coverage(corpus):
 def test_check_citation_tolerances(corpus):
     slug, pages = corpus
     quote = "Early genes peaked within 30 minute while late gene rose only after two hour of induction"
-    answer = f"[PAPER {slug.lower()} p.3 “{quote}”]"
+    answer = f"[PAPER {slug.lower()} p.3 \u201c{quote}\u201d]"
 
     result = skill.check_citations(answer, pages, {slug: {3}}, {slug: {1, 2, 3}})
 
@@ -355,7 +355,7 @@ def test_redact_on_simulated_401(fake_server):
     fake_server["body"] = {"error": f"invalid key {secret}"}
 
     with pytest.raises(skill.AbortError) as error:
-        skill.chat_completion(fake_server["url"], secret, "m", [{"role": "user", "content": "x"}], [secret])
+        skill.request_chat_completion(fake_server["url"], secret, "m", [{"role": "user", "content": "x"}], [secret])
 
     assert "HTTP 401" in str(error.value)
     assert secret not in str(error.value)
@@ -445,7 +445,7 @@ def test_convert_with_fake_backend(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(skill, "load_credentials", lambda: {"DATALAB_API_KEY": "k"})
     monkeypatch.setattr(
         skill,
-        "datalab_convert",
+        "convert_with_datalab",
         lambda data, name, key: {"markdown": raw, "meta_title": "", "page_count": 1, "ocr_pages": []},
     )
 

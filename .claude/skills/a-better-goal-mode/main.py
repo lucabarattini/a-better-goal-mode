@@ -390,7 +390,7 @@ def resolve_slug(slug, known):
 
 
 # ----- Best fuzzy match of a quote inside a text, sliding over word windows -----
-def best_window_ratio(quote, text):
+def compute_best_window_ratio(quote, text):
     quote_words = quote.split()
     words = text.split()
     size = len(quote_words)
@@ -433,7 +433,7 @@ def check_one_citation(quote, first, last, pages, ocr_pages):
     nearby = range(first - 1, last + 2)
     near_text = " ".join(normal_pages.get(number, "") for number in nearby)
     threshold = 0.85 if any(number in ocr_pages for number in nearby) else 0.90
-    ratio = best_window_ratio(normal_quote, near_text)
+    ratio = compute_best_window_ratio(normal_quote, near_text)
     if ratio >= threshold:
         return "PARAPHRASE", [], round(ratio, 3)
 
@@ -468,7 +468,7 @@ def check_citations(answer, pages_by_slug, ocr_pages_by_slug, covered):
 
     coverage = {}
     for slug in sorted({item["slug"] for item in citations if item["slug"] in pages_by_slug}):
-        coverage[slug] = coverage_status(slug, pages_by_slug[slug], covered)
+        coverage[slug] = get_coverage_status(slug, pages_by_slug[slug], covered)
 
     tags = {
         "PAPER": len(citations),
@@ -498,7 +498,7 @@ def check_citations(answer, pages_by_slug, ocr_pages_by_slug, covered):
 
 
 # ----- Coverage of one paper: READ, INCOMPLETE with missing pages, or NOT READ -----
-def coverage_status(slug, pages, covered):
+def get_coverage_status(slug, pages, covered):
     noted = resolve_slug(slug, covered)
     if noted is None:
         return {"status": "NOT READ", "missing": sorted(pages)}
@@ -522,7 +522,7 @@ def format_report(result):
         elif item["ratio"] is not None:
             note = f"best match {item['ratio']:.2f}"
         lines.append(f"  {index:>2}  {item['status']:<13} {item['slug']}  {pages}  {note}".rstrip())
-        lines.append(f'      "{shorten(item["quote"], 110)}"')
+        lines.append(f'      "{shorten_text(item["quote"], 110)}"')
 
     lines.append("COVERAGE")
     if not result["coverage"]:
@@ -530,7 +530,7 @@ def format_report(result):
     for slug, item in result["coverage"].items():
         missing = ""
         if item["status"] == "INCOMPLETE":
-            missing = "missing " + compact_ranges(item["missing"])
+            missing = "missing " + format_page_ranges(item["missing"])
         lines.append(f"  {item['status']:<10}  {slug}  {missing}".rstrip())
 
     tags = result["tags"]
@@ -544,13 +544,13 @@ def format_report(result):
 
 
 # ----- Shorten a string to a maximum length on one line -----
-def shorten(text, limit):
+def shorten_text(text, limit):
     text = re.sub(r"\s+", " ", text).strip()
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
 # ----- Write a sorted list of page numbers as compact ranges -----
-def compact_ranges(numbers):
+def format_page_ranges(numbers):
     numbers = sorted(set(numbers))
     if not numbers:
         return ""
@@ -621,7 +621,7 @@ def parse_critique(text):
             {
                 "claim": "",
                 "severity": "NOTE",
-                "problem": "The critic reply was not a JSON list: " + shorten(text, 300),
+                "problem": "The critic reply was not a JSON list: " + shorten_text(text, 300),
                 "evidence": "",
                 "fix": "",
             }
@@ -703,7 +703,7 @@ def redact(text, secrets=()):
 
 
 # ----- Secrets currently loaded, used for redaction -----
-def loaded_secrets(credentials):
+def list_loaded_secrets(credentials):
     return [credentials[key] for key in SECRET_KEYS if credentials.get(key)]
 
 
@@ -718,7 +718,7 @@ def check_url(url):
 
 
 # ----- One HTTP request with TLS verification, a timeout and at most one retry -----
-def http_request(method, url, headers=None, body=None, secrets=(), timeout=HTTP_TIMEOUT, retries=1):
+def send_http_request(method, url, headers=None, body=None, secrets=(), timeout=HTTP_TIMEOUT, retries=1):
     host = check_url(url)
     headers = {"User-Agent": USER_AGENT, **(headers or {})}
     context = ssl.create_default_context()
@@ -766,7 +766,7 @@ def encode_multipart(fields, file_field, filename, data):
 
 
 # ----- Convert one PDF with the hosted Marker (Datalab API) -----
-def datalab_convert(data, filename, api_key):
+def convert_with_datalab(data, filename, api_key):
     if len(data) > DATALAB_MAX_BYTES:
         raise AbortError(f"{filename} is larger than 200 MB, the Datalab limit")
 
@@ -779,14 +779,14 @@ def datalab_convert(data, filename, api_key):
     }
     body, content_type = encode_multipart(fields, "file", filename, data)
     headers = {"X-API-Key": api_key, "Content-Type": content_type}
-    submitted = http_request("POST", DATALAB_URL, headers, body, secrets=[api_key], timeout=300)
+    submitted = send_http_request("POST", DATALAB_URL, headers, body, secrets=[api_key], timeout=300)
     if not submitted.get("success") or not submitted.get("request_check_url"):
         raise AbortError(redact(f"Datalab refused {filename}: {submitted.get('error')}", [api_key]))
 
     deadline = time.monotonic() + DATALAB_MAX_WAIT_SECONDS
     while time.monotonic() < deadline:
         time.sleep(DATALAB_POLL_SECONDS)
-        result = http_request("GET", submitted["request_check_url"], {"X-API-Key": api_key}, secrets=[api_key])
+        result = send_http_request("GET", submitted["request_check_url"], {"X-API-Key": api_key}, secrets=[api_key])
         if result.get("status") == "complete":
             break
     else:
@@ -805,7 +805,7 @@ def datalab_convert(data, filename, api_key):
 
 
 # ----- Convert one PDF with Marker installed on this machine -----
-def local_convert(path):
+def convert_with_local_marker(path):
     parser_module = importlib.import_module("marker.config.parser")
     converter_module = importlib.import_module("marker.converters.pdf")
     models_module = importlib.import_module("marker.models")
@@ -838,7 +838,7 @@ def local_convert(path):
 
 
 # ----- Turn raw paginated markdown into the final ingested file content -----
-def ingest(raw_md, meta_title, ocr_pages, filename, sha256, page_count=None):
+def build_ingested_file(raw_md, meta_title, ocr_pages, filename, sha256, page_count=None):
     pages = paginate_marker_md(raw_md)
     title = pick_title(raw_md, meta_title, filename)
     slug = slugify_title(title, sha256)
@@ -876,35 +876,37 @@ def choose_convert_backend(requested, credentials):
     )
 
 
-# ----- Convert one PDF with the chosen backend and return the ingest result -----
-def convert_one(path, backend, credentials):
+# ----- Convert one PDF with the chosen backend and return the build_ingested_file result -----
+def convert_one_pdf(path, backend, credentials):
     data = path.read_bytes()
     sha256 = hashlib.sha256(data).hexdigest()
-    secrets = loaded_secrets(credentials)
+    secrets = list_loaded_secrets(credentials)
 
     if backend == "local":
-        raw = local_convert(path)
+        raw = convert_with_local_marker(path)
     elif backend == "datalab":
         print(f"convert: sending {path.name} ({len(data) / 1e6:.1f} MB) to www.datalab.to", flush=True)
-        raw = datalab_convert(data, path.name, credentials["DATALAB_API_KEY"])
+        raw = convert_with_datalab(data, path.name, credentials["DATALAB_API_KEY"])
     elif backend == "server":
-        url = server_url(credentials) + "/convert"
+        url = get_server_url(credentials) + "/convert"
         print(f"convert: sending {path.name} ({len(data) / 1e6:.1f} MB) to {check_url(url)}", flush=True)
         body, content_type = encode_multipart({}, "file", path.name, data)
         headers = {"Authorization": f"Bearer {credentials['ABGM_TOKEN']}", "Content-Type": content_type}
-        reply = http_request("POST", url, headers, body, secrets=secrets, timeout=900)
+        reply = send_http_request("POST", url, headers, body, secrets=secrets, timeout=900)
         reply["sha256"] = sha256
         return reply
     else:
         raise AbortError(f"Unknown backend {backend}")
 
-    result = ingest(raw["markdown"], raw["meta_title"], raw["ocr_pages"], path.name, sha256, raw["page_count"])
+    result = build_ingested_file(
+        raw["markdown"], raw["meta_title"], raw["ocr_pages"], path.name, sha256, raw["page_count"]
+    )
     result["sha256"] = sha256
     return result
 
 
 # ----- Base URL of our server -----
-def server_url(credentials):
+def get_server_url(credentials):
     return credentials.get("ABGM_SERVER_URL", DEFAULT_SERVER_URL).rstrip("/")
 
 
@@ -937,13 +939,13 @@ def load_corpus(root):
 
 
 # ----- Read notes.md coverage under a project root -----
-def load_covered(root):
+def load_notes_coverage(root):
     path = Path(root) / RESEARCH_DIR / NOTES_FILE
     return parse_notes(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 # ----- Write a file atomically with the given permissions -----
-def atomic_write(path, text, mode=0o644):
+def write_file_atomically(path, text, mode=0o644):
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
 
@@ -954,7 +956,7 @@ def atomic_write(path, text, mode=0o644):
 
 
 # ----- Command: convert PDFs into .research/ingested-papers -----
-def command_convert(args):
+def run_convert_command(args):
     root = find_root(args.root)
     credentials = load_credentials()
     target = root / RESEARCH_DIR / INGESTED_DIR
@@ -987,16 +989,16 @@ def command_convert(args):
     workers = 1 if backend == "local" else REMOTE_WORKERS
     failures = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(convert_one, pdf, backend, credentials): pdf for pdf in todo}
+        futures = {pool.submit(convert_one_pdf, pdf, backend, credentials): pdf for pdf in todo}
         for future in concurrent.futures.as_completed(futures):
             pdf = futures[future]
             try:
                 result = future.result()
             except AbortError as error:
                 failures += 1
-                print(f"FAILED {pdf.name}: {redact(error, loaded_secrets(credentials))}")
+                print(f"FAILED {pdf.name}: {redact(error, list_loaded_secrets(credentials))}")
                 continue
-            atomic_write(target / result["filename"], result["markdown"])
+            write_file_atomically(target / result["filename"], result["markdown"])
             flags = ";".join(result["injection_flags"]) or "none"
             print(
                 f"INGESTED {result['filename']} pages={result['pages']} "
@@ -1009,27 +1011,27 @@ def command_convert(args):
 
 
 # ----- Command: check the citations of an answer read from stdin or a file -----
-def command_check(args):
+def run_check_command(args):
     root = find_root(args.root)
     answer = sys.stdin.read() if args.file in (None, "-") else Path(args.file).read_text(encoding="utf-8")
     pages_by_slug, ocr_by_slug, _ = load_corpus(root)
 
-    result = check_citations(answer, pages_by_slug, ocr_by_slug, load_covered(root))
+    result = check_citations(answer, pages_by_slug, ocr_by_slug, load_notes_coverage(root))
     print(json.dumps(result, indent=1, ensure_ascii=False) if args.json else format_report(result))
 
     return 0 if result["result"] == "PASS" else 1
 
 
 # ----- Command: show which ingested papers notes.md has fully covered -----
-def command_coverage(args):
+def run_coverage_command(args):
     root = find_root(args.root)
     pages_by_slug, _, meta_by_slug = load_corpus(root)
-    covered = load_covered(root)
+    covered = load_notes_coverage(root)
     incomplete = 0
 
     for slug, pages in pages_by_slug.items():
-        item = coverage_status(slug, pages, covered)
-        missing = f"missing {compact_ranges(item['missing'])}" if item["status"] == "INCOMPLETE" else ""
+        item = get_coverage_status(slug, pages, covered)
+        missing = f"missing {format_page_ranges(item['missing'])}" if item["status"] == "INCOMPLETE" else ""
         print(f"{item['status']:<10}  {slug}  pages={len(pages)}  {missing}".rstrip())
         incomplete += item["status"] != "READ"
         for flag in meta_by_slug[slug].get("injection_flags") or []:
@@ -1061,7 +1063,7 @@ def choose_critic_backend(credentials):
 
 
 # ----- Endpoint, key and model of an OpenAI-compatible critic backend -----
-def critic_endpoint(backend, credentials):
+def get_critic_endpoint(backend, credentials):
     if backend == "bedrock":
         region = credentials.get("AWS_REGION", "us-east-1")
         base = credentials.get("ABGM_BEDROCK_BASE_URL", f"https://bedrock-mantle.{region}.api.aws/v1")
@@ -1078,13 +1080,15 @@ def critic_endpoint(backend, credentials):
 
 
 # ----- Ask an OpenAI-compatible chat endpoint and return the reply text -----
-def chat_completion(base, api_key, model, messages, secrets):
+def request_chat_completion(base, api_key, model, messages, secrets):
     body = json.dumps({"model": model, "messages": messages, "max_tokens": 8000}).encode()
     if len(body) > CRITIC_MAX_PAYLOAD + 16384:
         raise AbortError("Critic payload is larger than 200 KB")
 
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    reply = http_request("POST", base.rstrip("/") + "/chat/completions", headers, body, secrets=secrets, timeout=180)
+    reply = send_http_request(
+        "POST", base.rstrip("/") + "/chat/completions", headers, body, secrets=secrets, timeout=180
+    )
 
     try:
         return reply["choices"][0]["message"].get("content") or ""
@@ -1098,30 +1102,30 @@ def run_critic(answer, pages_by_slug, credentials, data=""):
     if backend in (None, "off"):
         return backend or "none", None
 
-    secrets = loaded_secrets(credentials)
+    secrets = list_loaded_secrets(credentials)
     pages_text = build_critic_payload(answer, pages_by_slug)
 
     if backend == "server":
-        url = server_url(credentials) + "/critic"
+        url = get_server_url(credentials) + "/critic"
         body = json.dumps({"answer": answer, "pages_text": pages_text, "data": data}).encode()
         print(f"critic: sending {len(body) / 1024:.1f} KB to {check_url(url)}", flush=True)
         headers = {"Authorization": f"Bearer {credentials['ABGM_TOKEN']}", "Content-Type": "application/json"}
-        items = http_request("POST", url, headers, body, secrets=secrets, timeout=240).get("items", [])
+        items = send_http_request("POST", url, headers, body, secrets=secrets, timeout=240).get("items", [])
         return backend, verify_critique(items, pages_by_slug)
 
-    base, api_key, model = critic_endpoint(backend, credentials)
+    base, api_key, model = get_critic_endpoint(backend, credentials)
     if not api_key:
         raise AbortError(f"ABGM_CRITIC={backend} but its key is not configured. Run main.py setup.")
     messages = build_critic_messages(answer, pages_text, data)
     size = len(json.dumps(messages).encode()) / 1024
     print(f"critic: sending {size:.1f} KB to {check_url(base)} ({model})", flush=True)
 
-    text = chat_completion(base, api_key, model, messages, secrets)
+    text = request_chat_completion(base, api_key, model, messages, secrets)
     return backend, verify_critique(parse_critique(text), pages_by_slug)
 
 
 # ----- Command: cross-model critique of an answer read from stdin or a file -----
-def command_critic(args):
+def run_critic_command(args):
     root = find_root(args.root)
     answer = sys.stdin.read() if args.file in (None, "-") else Path(args.file).read_text(encoding="utf-8")
     credentials = load_credentials()
@@ -1147,7 +1151,7 @@ def command_critic(args):
 
 
 # ----- Command: store keys in the user's credentials file, asked with getpass -----
-def command_setup(args):
+def run_setup_command(args):
     path = Path(args.path).expanduser() if args.path else CREDENTIALS_PATH
     current = {}
     if path.exists():
@@ -1170,7 +1174,7 @@ def command_setup(args):
     path.parent.mkdir(parents=True, exist_ok=True)
     if os.name != "nt":
         path.parent.chmod(0o700)
-    atomic_write(path, "".join(f"{key}={value}\n" for key, value in current.items() if value), 0o600)
+    write_file_atomically(path, "".join(f"{key}={value}\n" for key, value in current.items() if value), 0o600)
 
     print("Configured: " + (", ".join(key for key in current if current[key]) or "nothing"))
     print(f'Tip: add "deny": ["Read({path.parent}/**)"] to ~/.claude/settings.json permissions.')
@@ -1188,27 +1192,27 @@ def build_parser():
     convert.add_argument("--backend", choices=["local", "datalab", "server"])
     convert.add_argument("--local", dest="backend", action="store_const", const="local")
     convert.add_argument("--root")
-    convert.set_defaults(handler=command_convert)
+    convert.set_defaults(handler=run_convert_command)
 
     check = commands.add_parser("check_citation", help="verify every tag of an answer")
     check.add_argument("file", nargs="?", default="-")
     check.add_argument("--root")
     check.add_argument("--json", action="store_true")
-    check.set_defaults(handler=command_check)
+    check.set_defaults(handler=run_check_command)
 
     coverage = commands.add_parser("coverage", help="which papers notes.md covers in full")
     coverage.add_argument("--root")
-    coverage.set_defaults(handler=command_coverage)
+    coverage.set_defaults(handler=run_coverage_command)
 
     critic = commands.add_parser("critic", help="cross-model critique of an answer")
     critic.add_argument("file", nargs="?", default="-")
     critic.add_argument("--root")
     critic.add_argument("--data", help="one or two sentences on the user's data and goal")
-    critic.set_defaults(handler=command_critic)
+    critic.set_defaults(handler=run_critic_command)
 
     setup = commands.add_parser("setup", help="store API keys (run in your own terminal)")
     setup.add_argument("--path", help=argparse.SUPPRESS)
-    setup.set_defaults(handler=command_setup)
+    setup.set_defaults(handler=run_setup_command)
 
     return parser
 
