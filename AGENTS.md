@@ -248,3 +248,25 @@ Pending (need the owner):
   claude-haiku-4-5-20251001. scripts/config.build_agent_env() uses it when ANTHROPIC_AWS_API_KEY is
   set, else falls back to Bedrock. Tested live: Opus 5 answers; one paper's notes took 72 s and
   covered 10/10 pages. Kimi K3 critic stays on Bedrock (Converse, us-east-1).
+
+## 2026-12-03 Checkpoint 4: GCP resources, notes seed in progress, UI redesign next
+GCP (run by the owner from the terminal; the auto-mode classifier blocks the agent from changing
+cloud infrastructure, so the agent prepares commands and the owner runs them with `!`):
+- Done: APIs enabled (run, cloudbuild, artifactregistry, secretmanager, storage); Artifact Registry
+  repo `abgm` (us-central1); service account abgm-runner@agentic-ai-for-data-science.iam.gserviceaccount.com;
+  private bucket gs://agentic-ai-for-data-science-abgm-cache with objectAdmin for abgm-runner;
+  secrets ACCESS_TOKEN (random, evaluator token), AWS_BEARER_TOKEN_BEDROCK, DATALAB_API_KEY,
+  ANTHROPIC_AWS_API_KEY, each readable only by abgm-runner.
+- Next (owner): Cloud Build default SA 976293701778-compute@developer.gserviceaccount.com needs
+  run.admin, artifactregistry.writer, logging.logWriter, and serviceAccountUser on abgm-runner;
+  bucket lifecycle (30 days on ingested/, notes/, pdfs/, usage/); GitHub trigger on main with
+  cloudbuild.yaml (console). Then: `gcloud storage rsync -r ~/.cache/a-better-goal-mode/server/demo
+  gs://agentic-ai-for-data-science-abgm-cache/demo` and the first deploy by push.
+Notes seed: Opus 5 notes via Claude Platform on AWS, 13 of 21 written to
+~/.cache/a-better-goal-mode/server/demo/notes/claude-opus-5/ at the time of this entry. The seed is
+idempotent: rerun `uv run python demo/RNA-SEQ/main.py seed` to finish the missing ones.
+UI redesign (next task): owner wants a "100x" site inspired by 21st.dev components
+(@jahed ai-agent-response, @jahed ai-thinking-and-tool-calls, @aashirzayd ai-code-editor). The
+owner is logged in to 21st.dev and will restart Claude Code so a 21st.dev MCP connects; the free
+plan allows about 3 copy prompts per day, so use them sparingly. Do not use the Pencil browser for
+this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (web/).
