@@ -275,3 +275,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   and serviceAccountUser on abgm-runner verified. Remaining: owner uploads the demo cache with
   `gcloud storage rsync -r ~/.cache/a-better-goal-mode/server/demo gs://agentic-ai-for-data-science-abgm-cache/demo`
   and creates the GitHub trigger; then the first deploy by push.
+- Demo cache uploaded to gs://agentic-ai-for-data-science-abgm-cache/demo (21 ingested, 21 notes,
+  21 pdfs). The org policy requires a user-managed service account for Cloud Build: the owner chose to
+  reuse abgm-runner as both build and runtime account (run.admin, artifactregistry.writer,
+  logging.logWriter, serviceAccountUser on itself). Trigger `a-better-goal-mode` in region
+  northamerica-northeast1, push on ^main$, cloudbuild.yaml. The roles granted earlier to
+  976293701778-compute@developer.gserviceaccount.com are unused and can be removed after the first
+  good deploy.
