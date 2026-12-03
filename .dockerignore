@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+**/__pycache__
+**/.research
+.pytest_cache
+.ruff_cache
+design.md
+DESIGN.md

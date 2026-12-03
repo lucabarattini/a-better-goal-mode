@@ -31,7 +31,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from scripts import cache
-from scripts.config import REPO_ROOT, SKILL_DIR, check_token, load_dotenv, skill
+from scripts.config import REPO_ROOT, SKILL_DIR, build_agent_env, check_token, load_dotenv, skill
 from server.convert_to_md import convert_pdf_bytes, serve_convert
 from server.critic import run_server_critic, serve_critic
 from server.mcp_setup import mcp_app
@@ -76,8 +76,9 @@ ACTIVE_IPS = set()
 
 class DemoSession:
     # ----- One temporary session folder, one agent, one browser (or a headless caller) -----
-    def __init__(self, send, privileged=False):
+    def __init__(self, send, privileged=False, model=DEMO_MODEL):
         self.send = send
+        self.model = model
         self.privileged = privileged
         self.root = Path(tempfile.mkdtemp(prefix="abgm-session-")).resolve()
         self.notes_path = self.root / ".research" / "notes.md"
@@ -187,7 +188,7 @@ class DemoSession:
                     continue
                 self.conversions.append(asyncio.create_task(self.convert_and_place(pdf, paper["filename"], True)))
                 continue
-            placed = await asyncio.to_thread(self.place_cached, paper["sha256"])
+            placed = await asyncio.to_thread(self.place_cached_paper, paper["sha256"])
             if not placed:
                 missing.append(paper["title"])
 
@@ -369,7 +370,7 @@ class DemoSession:
             cwd=str(self.root),
             setting_sources=["project"],
             skills=["a-better-goal-mode"],
-            model=DEMO_MODEL,
+            model=self.model,
             max_budget_usd=SESSION_BUDGET_USD,
             disallowed_tools=["Bash", "WebFetch", "WebSearch", "NotebookEdit"],
             mcp_servers={"abgm": self.build_tool_server()},
@@ -537,27 +538,6 @@ async def keep_stream_open(input_data, tool_use_id, context):
     return {"continue_": True}
 
 
-# ----- Environment for the Claude Code process: Claude on Bedrock with the shared key -----
-def build_agent_env():
-    env = {
-        "CLAUDE_CODE_USE_BEDROCK": "1",
-        "AWS_REGION": os.environ.get("AWS_REGION", "us-east-2"),
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": os.environ.get("ANTHROPIC_DEFAULT_OPUS_MODEL", "us.anthropic.claude-opus-5"),
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": os.environ.get(
-            "ANTHROPIC_DEFAULT_SONNET_MODEL", "us.anthropic.claude-sonnet-5"
-        ),
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": os.environ.get(
-            "ANTHROPIC_DEFAULT_HAIKU_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
-        ),
-        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-        "DISABLE_AUTOUPDATER": "1",
-    }
-    if os.environ.get("AWS_BEARER_TOKEN_BEDROCK"):
-        env["AWS_BEARER_TOKEN_BEDROCK"] = os.environ["AWS_BEARER_TOKEN_BEDROCK"]
-
-    return env
-
-
 # ----- Summary of a tool result: line count or error, never the content -----
 def summarize_result(block):
     content = block.content
@@ -678,7 +658,7 @@ async def serve_demo_socket(websocket: WebSocket):
 
 
 # ----- Headless run for the eval: recommended answers, same tools and policy -----
-async def run_headless(question, project_dir=None, pdf_paths=(), demo_papers=True):
+async def run_headless(question, project_dir=None, pdf_paths=(), demo_papers=True, model=DEMO_MODEL):
     events = []
 
     # ----- Collect events, and answer every question with its first (recommended) option -----
@@ -688,7 +668,7 @@ async def run_headless(question, project_dir=None, pdf_paths=(), demo_papers=Tru
             answers = {q["question"]: q["options"][0]["label"] for q in event["questions"] if q.get("options")}
             session.receive_answers(event["id"], answers)
 
-    session = DemoSession(collect_event, privileged=True)
+    session = DemoSession(collect_event, privileged=True, model=model)
     try:
         if project_dir:
             shutil.copytree(project_dir, session.root / "project", dirs_exist_ok=True)

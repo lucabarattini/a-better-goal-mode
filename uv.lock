@@ -12,7 +12,7 @@ resolution-markers = [
 [[package]]
 name = "a-better-goal-mode"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 default-groups = ["dev", "server"]
 
 [package.dev-dependencies]

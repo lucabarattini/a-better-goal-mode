@@ -1,0 +1,12 @@
+{
+  "name": "a-better-goal-mode",
+  "description": "The a-better-goal-mode skill for research questions over a set of papers",
+  "owner": { "name": "Luca Barattini", "url": "https://github.com/lucabarattini" },
+  "plugins": [
+    {
+      "name": "a-better-goal-mode",
+      "source": "./",
+      "description": "Read every paper, ask, answer with tagged claims, check citations in code, get a cross-model critique."
+    }
+  ]
+}

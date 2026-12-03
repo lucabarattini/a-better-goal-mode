@@ -1,5 +1,6 @@
 import hmac
 import importlib
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -8,9 +9,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = Path(os.environ.get("ABGM_SKILL_DIR", REPO_ROOT / ".claude" / "skills" / "a-better-goal-mode"))
 
 sys.dont_write_bytecode = True
-if str(SKILL_DIR) not in sys.path:
-    sys.path.insert(0, str(SKILL_DIR))
-skill = importlib.import_module("main")
+SKILL_SPEC = importlib.util.spec_from_file_location("abgm_skill", SKILL_DIR / "main.py")
+skill = importlib.util.module_from_spec(SKILL_SPEC)
+sys.modules["abgm_skill"] = skill
+SKILL_SPEC.loader.exec_module(skill)
 
 
 # ----- Load KEY=value lines from a .env file without overriding the real environment -----
@@ -59,3 +61,24 @@ def build_server_credentials():
     values["ABGM_CRITIC"] = "bedrock"
 
     return values
+
+
+# ----- Environment for the Claude Code process: Claude on Bedrock with the shared key -----
+def build_agent_env():
+    env = {
+        "CLAUDE_CODE_USE_BEDROCK": "1",
+        "AWS_REGION": os.environ.get("AWS_REGION", "us-east-2"),
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": os.environ.get("ANTHROPIC_DEFAULT_OPUS_MODEL", "us.anthropic.claude-opus-5"),
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": os.environ.get(
+            "ANTHROPIC_DEFAULT_SONNET_MODEL", "us.anthropic.claude-sonnet-5"
+        ),
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": os.environ.get(
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+        ),
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "DISABLE_AUTOUPDATER": "1",
+    }
+    if os.environ.get("AWS_BEARER_TOKEN_BEDROCK"):
+        env["AWS_BEARER_TOKEN_BEDROCK"] = os.environ["AWS_BEARER_TOKEN_BEDROCK"]
+
+    return env

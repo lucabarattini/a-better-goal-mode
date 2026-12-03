@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>a-better-goal-mode</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1>a-better-goal-mode</h1>
+    <p class="lede">Give a model 25 papers and a hard question, and it skims, cites pages it never read, and mixes evidence with its own guesses. This skill makes it read everything, ask before answering, tag every claim, check every quote in code, and take criticism from another model family.</p>
+    <div class="hero-media" id="hero-media"></div>
+  </header>
+
+  <section id="video">
+    <h2>Demo</h2>
+    <video controls preload="metadata" src="/static/media/demo.mp4"></video>
+  </section>
+
+  <section id="try">
+    <h2>Try it</h2>
+    <ol class="steps">
+      <li class="step" id="step-codebase">
+        <h3>1. Open your codebase</h3>
+        <div class="row">
+          <button id="open-folder">Open folder...</button>
+          <input id="folder-input" type="file" webkitdirectory multiple hidden>
+          <input id="github-url" type="url" placeholder="https://github.com/owner/repo">
+          <button id="clone-github">Clone from GitHub</button>
+          <button id="no-codebase" class="ghost">No codebase</button>
+        </div>
+        <div id="folder-preview" class="preview" hidden></div>
+      </li>
+      <li class="step" id="step-papers">
+        <h3>2. Papers</h3>
+        <div class="row">
+          <button id="demo-papers">Use the 22 demo papers</button>
+          <button id="open-pdfs">Open PDFs...</button>
+          <input id="pdf-input" type="file" accept="application/pdf" multiple hidden>
+          <span class="hint">or drop up to 25 PDFs here (20 MB each)</span>
+        </div>
+        <div id="paper-list" class="paper-list"></div>
+      </li>
+      <li class="step" id="step-run">
+        <h3>3. Run</h3>
+        <textarea id="question" rows="3" placeholder="How do I decide whether a gene is differentially expressed in my time course?"></textarea>
+        <div class="row">
+          <button id="run" class="primary">Run</button>
+          <span id="session-state" class="hint">Connecting...</span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="workspace">
+      <aside class="explorer">
+        <div class="pane-title">EXPLORER</div>
+        <div id="tree" class="tree"></div>
+      </aside>
+      <main class="flow" id="flow" aria-live="polite"></main>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <h2>Quickstart</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Claude Code</h3>
+        <pre><code>/plugin marketplace add lucabarattini/a-better-goal-mode
+/plugin install a-better-goal-mode</code></pre>
+        <p>or</p>
+        <pre><code>npx skills add lucabarattini/a-better-goal-mode</code></pre>
+      </div>
+      <div class="card">
+        <h3>Codex</h3>
+        <pre><code>mkdir -p .agents/skills
+ln -s ~/code/a-better-goal-mode/.claude/skills/a-better-goal-mode .agents/skills/
+codex --enable default_mode_request_user_input</code></pre>
+      </div>
+      <div class="card">
+        <h3>Live over MCP</h3>
+        <pre><code id="mcp-command">claude mcp add --transport http a-better-goal-mode https://&lt;this site&gt;/mcp --header "Authorization: Bearer &lt;token&gt;"</code></pre>
+      </div>
+      <div class="card">
+        <h3>Keys</h3>
+        <pre><code>python3 .claude/skills/a-better-goal-mode/main.py setup</code></pre>
+        <p>Run it in your own terminal. One key is enough: Bedrock, Kimi or DeepSeek for the critic, Datalab or local Marker for PDFs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmark">
+    <h2>Benchmark results</h2>
+    <div id="charts" class="viz-root charts"></div>
+    <table id="results-table" class="results-table"></table>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a></p>
+    <p>Prompt injection: paper and repo text is treated as data. Phrases aimed at an AI are flagged at conversion and never followed.</p>
+    <p>Privacy: uploaded files stay in a private cache, keyed by their hash, for 30 days. The site never shows full papers.</p>
+    <p>PDF conversion by Marker, hosted by Datalab.</p>
+  </footer>
+
+  <dialog id="convert-dialog">
+    <form method="dialog">
+      <p id="convert-text"></p>
+      <div class="row">
+        <button value="cached" class="primary">Use cached files</button>
+        <button value="rerun">Re-run conversion</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="upload-dialog">
+    <form method="dialog">
+      <div id="upload-summary"></div>
+      <div class="row">
+        <button value="send" class="primary">Upload these files</button>
+        <button value="cancel" class="ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

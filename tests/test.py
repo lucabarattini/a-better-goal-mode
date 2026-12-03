@@ -460,3 +460,92 @@ def test_convert_with_fake_backend(tmp_path, monkeypatch, capsys):
 
     assert skill.main(["convert_to_md", str(papers), "--root", str(tmp_path), "--backend", "datalab"]) == 0
     assert "already ingested" in capsys.readouterr().out
+
+
+# ----- A demo session object with a no-op sender, cleaned up after the test -----
+@pytest.fixture
+def demo_session():
+    from server.app import DemoSession
+
+    sent = []
+
+    # ----- Collect events instead of sending them to a browser -----
+    async def collect(event):
+        sent.append(event)
+
+    session = DemoSession(collect)
+    session.sent = sent
+    yield session
+    session.cleanup()
+
+
+# ----- Sandbox probes: everything outside the policy is denied -----
+def test_demo_tool_policy(demo_session):
+    import asyncio
+
+    from claude_agent_sdk.types import PermissionResultAllow, PermissionResultDeny
+
+    root = demo_session.root
+    (root / "project" / "outside-link").symlink_to("/etc")
+    cases = [
+        ("Read", {"file_path": "/etc/passwd"}, PermissionResultDeny),
+        ("Read", {"file_path": str(root / "project" / "outside-link" / "passwd")}, PermissionResultDeny),
+        ("Read", {"file_path": "../../etc/passwd"}, PermissionResultDeny),
+        ("Read", {"file_path": str(root / ".research" / "notes.md")}, PermissionResultAllow),
+        ("Grep", {"pattern": "DESeq2", "path": "project"}, PermissionResultAllow),
+        ("Glob", {"pattern": "/etc/*"}, PermissionResultDeny),
+        ("Glob", {"pattern": "**/*.md"}, PermissionResultAllow),
+        ("Bash", {"command": "env"}, PermissionResultDeny),
+        ("WebFetch", {"url": "https://example.com"}, PermissionResultDeny),
+        ("Write", {"file_path": str(root / "project" / "x.py"), "content": "x"}, PermissionResultDeny),
+        ("Write", {"file_path": ".research/notes.md", "content": "x"}, PermissionResultAllow),
+        ("Edit", {"file_path": "/tmp/evil"}, PermissionResultDeny),
+        ("mcp__abgm__check_citation", {"answer": "x"}, PermissionResultAllow),
+        ("NotebookEdit", {}, PermissionResultDeny),
+    ]
+
+    for tool_name, data, expected in cases:
+        result = asyncio.run(demo_session.can_use_tool(tool_name, data, None))
+        assert isinstance(result, expected), (tool_name, data)
+
+
+# ----- Uploaded files: secrets, tool folders, traversal and binaries never land in the session -----
+def test_demo_store_project_file(demo_session):
+    assert demo_session.store_project_file("src/analysis.py", b"print(1)")
+    assert not demo_session.store_project_file(".env", b"KEY=1")
+    assert not demo_session.store_project_file("config/.env.local", b"KEY=1")
+    assert not demo_session.store_project_file(".git/config", b"x")
+    assert not demo_session.store_project_file("node_modules/a/index.js", b"x")
+    assert not demo_session.store_project_file("../escape.py", b"x")
+    assert not demo_session.store_project_file("keys/id_rsa", b"x")
+    assert not demo_session.store_project_file("data/blob.bin", b"\x00\x01")
+    assert (demo_session.root / "project" / "src" / "analysis.py").exists()
+
+
+# ----- A cloned repo is pruned: no .git, no links, no secrets, no large or binary files -----
+def test_prune_project(tmp_path):
+    from server.app import prune_project
+
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "HEAD").write_text("x")
+    (tmp_path / "keep.R").write_text("library(DESeq2)")
+    (tmp_path / ".env").write_text("KEY=1")
+    (tmp_path / "big.txt").write_bytes(b"a" * (3 * 1024 * 1024))
+    (tmp_path / "data.bin").write_bytes(b"\x00" * 10)
+    (tmp_path / "link").symlink_to("/etc/passwd")
+
+    prune_project(tmp_path)
+
+    assert sorted(p.name for p in tmp_path.rglob("*")) == ["keep.R"]
+
+
+# ----- Only public https GitHub URLs are accepted for cloning -----
+def test_github_url_filter():
+    from server.app import GITHUB_URL
+
+    assert GITHUB_URL.match("https://github.com/owner/repo")
+    assert GITHUB_URL.match("https://github.com/owner/repo.git")
+    assert not GITHUB_URL.match("http://github.com/owner/repo")
+    assert not GITHUB_URL.match("https://github.com/owner/repo/../../x")
+    assert not GITHUB_URL.match("file:///etc")
+    assert not GITHUB_URL.match("https://gitlab.com/owner/repo")

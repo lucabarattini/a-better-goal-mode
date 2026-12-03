@@ -1,0 +1,48 @@
+substitutions:
+  _REGION: us-central1
+  _SERVICE: a-better-goal-mode
+  _REPOSITORY: abgm
+  _BUCKET: ${PROJECT_ID}-abgm-cache
+  _SERVICE_ACCOUNT: abgm-runner@${PROJECT_ID}.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+
+timeout: 1200s
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${SHORT_SHA}
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${SHORT_SHA}"]
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --service-account=${_SERVICE_ACCOUNT}
+      - --allow-unauthenticated
+      - --cpu=2
+      - --memory=4Gi
+      - --concurrency=8
+      - --timeout=3600
+      - --max-instances=2
+      - --session-affinity
+      - --set-env-vars=AWS_REGION=us-east-2,ABGM_CACHE_BUCKET=${_BUCKET},ANTHROPIC_DEFAULT_OPUS_MODEL=us.anthropic.claude-opus-5,ABGM_BEDROCK_MODEL=moonshotai.kimi-k2.5
+      - --set-secrets=ACCESS_TOKEN=ACCESS_TOKEN:latest,AWS_BEARER_TOKEN_BEDROCK=AWS_BEARER_TOKEN_BEDROCK:latest,DATALAB_API_KEY=DATALAB_API_KEY:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE}:${SHORT_SHA}
