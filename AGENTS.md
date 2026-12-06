@@ -291,3 +291,26 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - Short URL: owner created a Cloud Run domain mapping `abettergoalmode.cloud.run` (Google-provided
   *.cloud.run vanity domain, no DNS needed, same as delphi.cloud.run). Pages and the /ws WebSocket
   work on it after about a minute of propagation. main.py DEFAULT_SERVER_URL now points to it.
+
+## 2026-12-06 Checkpoint 5: site redesign (hybrid IDE + agent trace)
+- Owner asked whether to embed the real `claude` TUI in the site. Rejected after checking the docs:
+  the `!` shell-mode prefix runs commands without approval and unsandboxed and cannot be disabled,
+  so any visitor would get a shell in the Cloud Run container (env keys, service account); the Agent
+  SDK docs say products built on it should not appear to be Claude Code; there is no official
+  embeddable UI (Remote Control needs a claude.ai subscription). Kept the Agent SDK backend
+  (same engine, controlled tools) with our own UI.
+- 21st.dev MCP: free tier allows 2 component fetches per day (not 3). Used on 2026-12-03 for
+  @jahed "AI Thinking and Tool calls" (id 43149) and @aashirzayd "AI Code Editor" (id 46904).
+  "AI Agent Response" (id 25442) has the same description, not fetched. React code was adapted to
+  plain HTML/CSS/JS (no build step): editor palette tokens, title bar, explorer tree, tabs, bottom
+  panel; trace with rail/elbow SVG per tool row, icons per tool kind, spinner and shimmer while
+  active, collapsible tool groups with summaries, collapsible "Thought for Ns" block.
+- Owner chose the hybrid layout: IDE (explorer + agent tab + composer + Citations/Critique/Output
+  panel) with the jahed-style trace. Welcome screen with 3 steps replaces the old step cards.
+  Answer text is rendered as light markdown; [PAPER] tags become pills (green once VERIFIED by
+  check_citation, red otherwise, quote on hover), [REASONING] amber, [HYPOTHESIS] violet.
+- Server events extended: `thinking` deltas (main agent), tool `name` and `parent` (subagent calls
+  are counted under their Agent row instead of flooding the trace).
+- The auto-mode classifier blocks the agent from starting a local server; visual QA was done on a
+  scratch copy of the page that replays canned events (not in the repo). A real end-to-end run with
+  the model is still to be done by the owner (local `uv run abgm-server` or the deployed site).

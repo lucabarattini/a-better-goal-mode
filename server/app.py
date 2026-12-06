@@ -420,9 +420,13 @@ class DemoSession:
         if isinstance(message, StreamEvent):
             event = message.event or {}
             delta = event.get("delta") or {}
-            if message.parent_tool_use_id is None and delta.get("type") == "text_delta":
+            if message.parent_tool_use_id is not None:
+                return
+            if delta.get("type") == "text_delta":
                 self.answer_text.append(delta.get("text", ""))
                 await self.send({"type": "text", "delta": delta.get("text", "")})
+            elif delta.get("type") == "thinking_delta":
+                await self.send({"type": "thinking", "delta": delta.get("thinking", "")})
             return
 
         if isinstance(message, AssistantMessage):
@@ -432,8 +436,9 @@ class DemoSession:
                         {
                             "type": "tool",
                             "id": block.id,
+                            "name": block.name.replace("mcp__abgm__", ""),
                             "summary": self.summarize_tool(block.name, block.input),
-                            "sub": message.parent_tool_use_id is not None,
+                            "parent": message.parent_tool_use_id,
                         }
                     )
             return
@@ -545,7 +550,7 @@ def summarize_result(block):
         content = "\n".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
     lines = len(str(content or "").splitlines())
 
-    return "error" if block.is_error else f"{lines} lines"
+    return "error" if block.is_error else f"{lines} line{'' if lines == 1 else 's'}"
 
 
 # ----- Shallow clone of a public GitHub repo with hooks off, then keep only safe text files -----

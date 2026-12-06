@@ -8,68 +8,159 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="hero">
-    <h1>a-better-goal-mode</h1>
-    <p class="lede">Give a model 25 papers and a hard question, and it skims, cites pages it never read, and mixes evidence with its own guesses. This skill makes it read everything, ask before answering, tag every claim, check every quote in code, and take criticism from another model family.</p>
+  <nav class="topnav">
+    <a class="brand" href="#top">a-better-goal-mode</a>
+    <div class="topnav-links">
+      <a href="#try">Try it</a>
+      <a href="#quickstart">Install</a>
+      <a href="#benchmark">Results</a>
+      <a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <p class="eyebrow">A skill for Claude Code and Codex</p>
+    <h1>Read every paper.<br>Prove every citation.</h1>
+    <p class="lede">Give a model your repo and 25 papers and it skims, cites pages it never read, and mixes evidence with guesses. This skill makes it read everything, ask before it answers, tag every claim, check every quote in code, and take criticism from another model family.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#try">Try it on the demo papers</a>
+      <a class="btn" href="#quickstart">Install the skill</a>
+    </div>
     <div class="hero-media" id="hero-media"></div>
   </header>
 
-  <section id="video">
-    <h2>Demo</h2>
+  <section id="video" class="section">
     <video controls preload="metadata" src="/static/media/demo.mp4"></video>
   </section>
 
-  <section id="try">
-    <h2>Try it</h2>
-    <ol class="steps">
-      <li class="step" id="step-codebase">
-        <h3>1. Open your codebase</h3>
-        <div class="row">
-          <button id="open-folder">Open folder...</button>
-          <input id="folder-input" type="file" webkitdirectory multiple hidden>
-          <input id="github-url" type="url" placeholder="https://github.com/owner/repo">
-          <button id="clone-github">Clone from GitHub</button>
-          <button id="no-codebase" class="ghost">No codebase</button>
-        </div>
-        <div id="folder-preview" class="preview" hidden></div>
-      </li>
-      <li class="step" id="step-papers">
-        <h3>2. Papers</h3>
-        <div class="row">
-          <button id="demo-papers">Use the 22 demo papers</button>
-          <button id="open-pdfs">Open PDFs...</button>
-          <input id="pdf-input" type="file" accept="application/pdf" multiple hidden>
-          <span class="hint">or drop up to 25 PDFs here (20 MB each)</span>
-        </div>
-        <div id="paper-list" class="paper-list"></div>
-      </li>
-      <li class="step" id="step-run">
-        <h3>3. Run</h3>
-        <textarea id="question" rows="3" placeholder="How do I decide whether a gene is differentially expressed in my time course?"></textarea>
-        <div class="row">
-          <button id="run" class="primary">Run</button>
-          <span id="session-state" class="hint">Connecting...</span>
-        </div>
-      </li>
-    </ol>
+  <section id="try" class="section wide">
+    <div class="section-head">
+      <h2>Try it</h2>
+      <p>Open a codebase, pick the papers, ask. The same engine as Claude Code runs on our server with read-only tools.</p>
+    </div>
 
-    <div class="workspace">
-      <aside class="explorer">
-        <div class="pane-title">EXPLORER</div>
-        <div id="tree" class="tree"></div>
-      </aside>
-      <main class="flow" id="flow" aria-live="polite"><div class="placeholder">Open a codebase, choose the papers, write a question and press Run. The agent works here.</div></main>
+    <div class="ide" id="ide" data-state="idle">
+      <div class="ide-title">
+        <div class="lights"><span></span><span></span><span></span></div>
+        <div class="ide-search" id="ide-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+          <span id="ide-project">a-better-goal-mode</span>
+        </div>
+        <div class="ide-title-actions">
+          <button class="icon-btn" id="toggle-side" type="button" aria-label="Toggle explorer" aria-pressed="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10"/></svg>
+          </button>
+          <button class="icon-btn" id="toggle-panel" type="button" aria-label="Toggle results panel" aria-pressed="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 10h12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ide-body">
+        <aside class="ide-side" id="ide-side">
+          <div class="side-head">EXPLORER</div>
+          <div class="side-actions">
+            <button type="button" class="side-btn" id="open-folder">Open folder...</button>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+            <button type="button" class="side-btn" id="show-clone">Clone from GitHub</button>
+            <button type="button" class="side-btn" id="demo-papers-side">Demo papers</button>
+            <button type="button" class="side-btn" id="open-pdfs-side">Open PDFs...</button>
+          </div>
+          <div class="tree" id="tree" role="tree" aria-label="Session files"></div>
+          <div class="side-head">PAPERS</div>
+          <div class="paper-list" id="paper-list"></div>
+        </aside>
+
+        <main class="ide-main">
+          <div class="tabs" role="tablist">
+            <button class="tab active" role="tab" aria-selected="true" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5l1.4 3.1 3.1 1.4-3.1 1.4L8 11.5 6.6 8.4 3.5 7l3.1-1.4z"/></svg>
+              Agent
+            </button>
+            <span class="tab-meta" id="model-chip">Claude Opus 5 &middot; critic Kimi K3</span>
+          </div>
+
+          <div class="trace" id="trace" aria-live="polite">
+            <div class="welcome" id="welcome">
+              <h3>Start a session</h3>
+              <ol class="welcome-steps">
+                <li class="welcome-step" id="step-codebase">
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>Open your codebase</strong>
+                    <div class="row">
+                      <button type="button" class="btn small" id="open-folder-main">Open folder...</button>
+                      <span class="or">or</span>
+                      <input id="github-url" type="url" placeholder="https://github.com/owner/repo" aria-label="Public GitHub URL">
+                      <button type="button" class="btn small" id="clone-github">Clone</button>
+                      <button type="button" class="btn small ghost" id="no-codebase">No codebase</button>
+                    </div>
+                    <p class="hint">.git, node_modules, .env files, keys, binaries and files over 2 MB never leave your browser.</p>
+                  </div>
+                </li>
+                <li class="welcome-step" id="step-papers">
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>Papers</strong>
+                    <div class="row">
+                      <button type="button" class="btn small primary" id="demo-papers">Use the 21 demo papers</button>
+                      <button type="button" class="btn small" id="open-pdfs">Open PDFs...</button>
+                      <input id="pdf-input" type="file" accept="application/pdf" multiple hidden>
+                    </div>
+                    <p class="hint">Or drop up to 25 PDFs here, 20 MB each. Papers already in the cache are instant.</p>
+                  </div>
+                </li>
+                <li class="welcome-step" id="step-ask">
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>Ask a hard question</strong>
+                    <div class="row suggestions">
+                      <button type="button" class="suggestion">How do I decide whether a gene is differentially expressed in my time course?</button>
+                      <button type="button" class="suggestion">How do I find the promoters of my differentially expressed regions in E. coli Nissle?</button>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <form class="composer" id="composer">
+            <textarea id="question" rows="2" placeholder="Ask about your data and papers. Enter to run, Shift+Enter for a new line." aria-label="Question"></textarea>
+            <div class="composer-bar">
+              <span class="chip" id="chip-codebase">codebase: not chosen</span>
+              <span class="chip" id="chip-papers">papers: not chosen</span>
+              <span class="composer-status" id="session-state">Connecting...</span>
+              <button type="submit" class="run-btn" id="run" aria-label="Run">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+
+      <div class="ide-panel" id="ide-panel">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="panel-tab active" data-panel="citations" role="tab">Citations <span class="count" id="count-citations">0</span></button>
+          <button type="button" class="panel-tab" data-panel="critique" role="tab">Critique <span class="count" id="count-critique">0</span></button>
+          <button type="button" class="panel-tab" data-panel="output" role="tab">Output</button>
+        </div>
+        <div class="panel-body" id="panel-citations"><p class="empty">check_citation results appear here.</p></div>
+        <div class="panel-body" id="panel-critique" hidden><p class="empty">The cross-model critique appears here.</p></div>
+        <div class="panel-body mono" id="panel-output" hidden></div>
+      </div>
     </div>
   </section>
 
-  <section id="quickstart">
-    <h2>Quickstart</h2>
+  <section id="quickstart" class="section">
+    <div class="section-head">
+      <h2>Install</h2>
+      <p>One key is enough: Bedrock, Kimi or DeepSeek for the critic, Datalab or local Marker for PDFs.</p>
+    </div>
     <div class="cards">
       <div class="card">
         <h3>Claude Code</h3>
         <pre><code>/plugin marketplace add lucabarattini/a-better-goal-mode
 /plugin install a-better-goal-mode</code></pre>
-        <p>or</p>
         <pre><code>npx skills add lucabarattini/a-better-goal-mode</code></pre>
       </div>
       <div class="card">
@@ -80,35 +171,48 @@ codex --enable default_mode_request_user_input</code></pre>
       </div>
       <div class="card">
         <h3>Live over MCP</h3>
-        <pre><code id="mcp-command">claude mcp add --transport http a-better-goal-mode https://&lt;this site&gt;/mcp --header "Authorization: Bearer &lt;token&gt;"</code></pre>
+        <pre><code id="mcp-command">claude mcp add --transport http a-better-goal-mode https://abettergoalmode.cloud.run/mcp --header "Authorization: Bearer &lt;token&gt;"</code></pre>
       </div>
       <div class="card">
         <h3>Keys</h3>
         <pre><code>python3 .claude/skills/a-better-goal-mode/main.py setup</code></pre>
-        <p>Run it in your own terminal. One key is enough: Bedrock, Kimi or DeepSeek for the critic, Datalab or local Marker for PDFs.</p>
+        <p class="hint">Run it in your own terminal. Keys go to a 600 file, never into the chat.</p>
       </div>
     </div>
   </section>
 
-  <section id="benchmark">
-    <h2>Benchmark results</h2>
-    <div id="charts" class="viz-root charts"></div>
+  <section id="benchmark" class="section">
+    <div class="section-head">
+      <h2>Benchmark results</h2>
+    </div>
+    <div id="charts" class="charts"></div>
     <table id="results-table" class="results-table"></table>
   </section>
 
-  <footer>
+  <footer class="section footer">
     <p><a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a></p>
     <p>Prompt injection: paper and repo text is treated as data. Phrases aimed at an AI are flagged at conversion and never followed.</p>
     <p>Privacy: uploaded files stay in a private cache, keyed by their hash, for 30 days. The site never shows full papers.</p>
-    <p>PDF conversion by Marker, hosted by Datalab.</p>
+    <p>PDF conversion by Marker, hosted by Datalab. UI patterns adapted from 21st.dev components by jahed and aashirzayd.</p>
   </footer>
+
+  <dialog id="clone-dialog">
+    <form method="dialog">
+      <h3>Clone a public GitHub repository</h3>
+      <input id="github-url-dialog" type="url" placeholder="https://github.com/owner/repo" aria-label="Public GitHub URL">
+      <div class="row end">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="clone" class="btn primary">Clone</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="convert-dialog">
     <form method="dialog">
       <p id="convert-text"></p>
-      <div class="row">
-        <button value="cached" class="primary">Use cached files</button>
-        <button value="rerun">Re-run conversion</button>
+      <div class="row end">
+        <button value="rerun" class="btn">Re-run conversion</button>
+        <button value="cached" class="btn primary">Use cached files</button>
       </div>
     </form>
   </dialog>
@@ -116,9 +220,9 @@ codex --enable default_mode_request_user_input</code></pre>
   <dialog id="upload-dialog">
     <form method="dialog">
       <div id="upload-summary"></div>
-      <div class="row">
-        <button value="send" class="primary">Upload these files</button>
-        <button value="cancel" class="ghost">Cancel</button>
+      <div class="row end">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="send" class="btn primary">Upload these files</button>
       </div>
     </form>
   </dialog>
