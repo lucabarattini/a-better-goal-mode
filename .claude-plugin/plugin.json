@@ -3,9 +3,73 @@
   "displayName": "a better goal mode",
   "version": "0.1.0",
   "description": "Reads the repo and every paper in full, asks multiple-choice questions with a recommended answer, answers with tagged claims, verifies every citation in code, and gets a cross-model critique.",
-  "author": { "name": "Luca Barattini", "url": "https://github.com/lucabarattini" },
+  "author": {
+    "name": "Luca Barattini",
+    "url": "https://github.com/lucabarattini"
+  },
   "repository": "https://github.com/lucabarattini/a-better-goal-mode",
   "license": "MIT",
-  "keywords": ["research", "papers", "citations", "critic", "rna-seq"],
-  "network": { "hosts": ["www.datalab.to", "bedrock-runtime.us-east-1.amazonaws.com", "api.moonshot.ai", "api.deepseek.com"] }
+  "keywords": [
+    "research",
+    "papers",
+    "citations",
+    "critic",
+    "rna-seq"
+  ],
+  "network": {
+    "hosts": [
+      "www.datalab.to",
+      "bedrock-runtime.us-east-1.amazonaws.com",
+      "api.moonshot.ai",
+      "api.deepseek.com"
+    ]
+  },
+  "userConfig": {
+    "deepseek_api_key": {
+      "type": "string",
+      "title": "DeepSeek API key",
+      "description": "Critic from another model family. One critic key is enough: DeepSeek, Kimi or Bedrock.",
+      "sensitive": true
+    },
+    "kimi_api_key": {
+      "type": "string",
+      "title": "Kimi (Moonshot) API key",
+      "description": "Critic from another model family. One critic key is enough: DeepSeek, Kimi or Bedrock.",
+      "sensitive": true
+    },
+    "bedrock_api_key": {
+      "type": "string",
+      "title": "Amazon Bedrock API key",
+      "description": "Critic with Kimi K3 on Bedrock. One critic key is enough: DeepSeek, Kimi or Bedrock.",
+      "sensitive": true
+    },
+    "bedrock_region": {
+      "type": "string",
+      "title": "Bedrock region",
+      "description": "Region where Kimi K3 is enabled on your Bedrock account.",
+      "default": "us-east-1"
+    },
+    "datalab_api_key": {
+      "type": "string",
+      "title": "Datalab API key (optional)",
+      "description": "Converts PDFs to Markdown when Marker is not installed locally.",
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "abgm": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/skills/a-better-goal-mode/main.py",
+        "mcp"
+      ],
+      "env": {
+        "DEEPSEEK_API_KEY": "${user_config.deepseek_api_key}",
+        "KIMI_API_KEY": "${user_config.kimi_api_key}",
+        "AWS_BEARER_TOKEN_BEDROCK": "${user_config.bedrock_api_key}",
+        "ABGM_BEDROCK_REGION": "${user_config.bedrock_region}",
+        "DATALAB_API_KEY": "${user_config.datalab_api_key}"
+      }
+    }
+  }
 }

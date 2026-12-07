@@ -586,3 +586,74 @@ def test_web_socket_route(tmp_path, monkeypatch):
     with TestClient(starlette_app) as client, client.websocket_connect("/web-socket") as socket:
         assert socket.receive_json()["type"] == "ready"
         assert socket.receive_json()["type"] == "tree"
+
+
+# ----- The local MCP server answers initialize, tools/list and tools/call over stdio -----
+def test_mcp_server_over_stdio(project, corpus, tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    slug, _ = corpus
+    main_py = Path(skill.__file__).resolve()
+    answer = f'[PAPER {slug} p.2 "Transcription units were defined from the operon map rather than"]'
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "check_citation", "arguments": {"answer": answer}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "critic", "arguments": {"answer": "[REASONING] x"}},
+        },
+    ]
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(tmp_path),
+        "CLAUDE_PROJECT_DIR": str(project),
+        "KIMI_API_KEY": "${user_config.kimi_api_key}",
+    }
+
+    completed = subprocess.run(
+        [sys.executable, str(main_py), "mcp"],
+        input="\n".join(json.dumps(r) for r in requests) + "\n",
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+    )
+    replies = {reply["id"]: reply for reply in map(json.loads, completed.stdout.splitlines())}
+
+    assert set(replies) == {1, 2, 3, 4}
+    assert replies[1]["result"]["serverInfo"]["name"] == "a-better-goal-mode"
+    assert [tool["name"] for tool in replies[2]["result"]["tools"]] == [
+        "convert_to_md",
+        "coverage",
+        "check_citation",
+        "critic",
+    ]
+    assert replies[3]["result"]["content"][0]["text"].endswith("RESULT: PASS")
+    critic_text = replies[4]["result"]["content"][0]["text"]
+    assert "CRITIC: SKIPPED" in critic_text and f"python3 {main_py} setup" in critic_text
+
+
+# ----- plugin.json passes only keys that main.py reads, from declared userConfig options -----
+def test_plugin_manifest_keys():
+    from pathlib import Path
+
+    manifest = json.loads((Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json").read_text())
+    server = manifest["mcpServers"]["abgm"]
+    options = set(manifest["userConfig"])
+
+    for key, value in server["env"].items():
+        assert key in skill.SECRET_KEYS + skill.CONFIG_KEYS
+        assert value.removeprefix("${user_config.").removesuffix("}") in options
+    for name, option in manifest["userConfig"].items():
+        assert bool(option.get("sensitive")) is (name != "bedrock_region")

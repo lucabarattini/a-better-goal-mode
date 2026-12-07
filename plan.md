@@ -48,12 +48,22 @@ Su Cloud Run ci sono:
 
 ## 1. Il design finale
 
+> **Aggiornamento 7/12, verificato sulle CLI locali (Claude Code 2.1.337, Codex 0.172.0) e su Context7.**
+> - La skill sta in `skills/a-better-goal-mode/` alla root: è il layout standard dei plugin.
+> - Il repo stesso è il marketplace: `.claude-plugin/marketplace.json` con `"source": "./"` e `.claude-plugin/plugin.json`.
+> - Codex legge anche `.claude-plugin/marketplace.json` e `.claude-plugin/plugin.json` come fallback, quindi un solo repo serve entrambi.
+> - Nome del marketplace: `lucabarattini`. Nome del plugin: `a-better-goal-mode`.
+> - **Installazione in Claude Code:** `/plugin marketplace add lucabarattini/a-better-goal-mode`, poi `/plugin install a-better-goal-mode@lucabarattini`. La skill risponde a `/a-better-goal-mode:a-better-goal-mode` e anche al nome breve `/a-better-goal-mode`.
+> - **Installazione in Codex:** `codex plugin marketplace add lucabarattini/a-better-goal-mode`, poi `codex plugin add a-better-goal-mode@lucabarattini`.
+> - Niente più link simbolici in `.claude/skills` o `.agents/skills`. Per sviluppare in locale: `claude plugin marketplace add ./`.
+
+
 ### 1.1 Quattro modi di usarlo
 
 | Modo | Per chi | Come | Modello principale | Critico |
 |---|---|---|---|---|
-| A. Locale, Claude Code | Luca | Link simbolico della skill in `~/.claude/skills/` | Opus 5 | Kimi K3 o DeepSeek (chiave propria) oppure il server |
-| B. Locale, Codex | Luca | Link simbolico in `.agents/skills/` della repo | GPT Astra | come A |
+| A. Locale, Claude Code | Luca | Plugin: `/plugin marketplace add lucabarattini/a-better-goal-mode` + `/plugin install a-better-goal-mode@lucabarattini` | Opus 5 | Kimi K3 o DeepSeek (chiave propria) oppure il server |
+| B. Locale, Codex | Luca | Plugin: `codex plugin marketplace add lucabarattini/a-better-goal-mode` + `codex plugin add a-better-goal-mode@lucabarattini` | GPT Astra | come A |
 | C. Live, Claude Code via MCP | Chi ha Claude Code Pro/Max/Ultra | `claude mcp add ...`: la skill arriva dal server | Opus 5 | tool MCP `critic` (Kimi su Bedrock) |
 | D. Demo online "Claude Code nel browser" | Valutatori, chiunque | Sezione "Try it" del sito: Agent SDK su Cloud Run. Apri la tua codebase come in VS Code ("Open folder" dal tuo computer, oppure URL GitHub pubblico, oppure nessuna), con i 22 paper in cache o fino a 25 PDF tuoi | Claude Opus su **Bedrock** (default) oppure su Vertex, se i crediti GCP lo coprono (vedi 3.4) | Kimi su Bedrock |
 
@@ -112,7 +122,7 @@ Le sezioni, nell'ordine deciso da Luca:
      Per i 22 paper demo la cache è già pronta, quindi la demo parte subito. Il bottone "Re-run" esiste, ma è limitato (vedi 3.5).
 4. **Quickstart:**
    - Claude Code: plugin marketplace, `npx skills add`, oppure il link simbolico;
-   - Codex: `.agents/skills` più il flag per le domande;
+   - Codex: `codex plugin marketplace add` + `codex plugin add`, più il flag per le domande;
    - Live via MCP: `claude mcp add`;
    - `main.py setup` per salvare le chiavi.
 5. **Benchmark results:** la tabella A/B/C(/D) dell'eval, con un grafico a barre (precisione delle citazioni, precisione di attribuzione, utilità, costo) disegnato dal sito leggendo `demo/eval/RNA-SEQ-Eval/results.json`.
@@ -122,11 +132,11 @@ Le sezioni, nell'ordine deciso da Luca:
 
 ```
 a-better-goal-mode/
-├── .claude/skills/a-better-goal-mode/   LA SKILL: sempre e solo questi 2 file
+├── skills/a-better-goal-mode/   LA SKILL: sempre e solo questi 2 file
 │   ├── SKILL.md
 │   └── main.py              comandi: convert_to_md | check_citation | critic | setup
-├── .agents/skills/a-better-goal-mode -> ../../.claude/skills/a-better-goal-mode   (Codex)
-├── .claude-plugin/          marketplace.json, plugin.json (installazione in un comando)
+├── ├── .claude-plugin/          plugin.json + marketplace.json: UN SOLO plugin per Claude Code E Codex (Codex li legge come fallback)
+├── .codex-plugin/           plugin.json (facoltativo: nome, descrizione e icona per la UI di Codex)
 ├── server/                  il backend su Cloud Run, diviso per funzione
 │   ├── app.py               entrypoint: avvia tutto, serve il sito (web/), /health e la demo live (WebSocket + Agent SDK)
 │   ├── mcp_setup.py         /mcp: pubblica la skill (Skills over MCP), tool critic, token
@@ -179,9 +189,14 @@ La risposta, le citazioni e la critica restano in chat.
 
 **Installazione, una volta sola**
 ```
-git clone <repo> ~/code/a-better-goal-mode
-ln -s ~/code/a-better-goal-mode/.claude/skills/a-better-goal-mode ~/.claude/skills/a-better-goal-mode
-python3 ~/code/a-better-goal-mode/.claude/skills/a-better-goal-mode/main.py setup   # nel TUO terminale
+# Claude Code (dentro una sessione)
+/plugin marketplace add lucabarattini/a-better-goal-mode
+/plugin install a-better-goal-mode@lucabarattini
+# Codex (dal terminale)
+codex plugin marketplace add lucabarattini/a-better-goal-mode
+codex plugin add a-better-goal-mode@lucabarattini
+# Chiavi, nel TUO terminale (una volta, vale per entrambi)
+curl -fsSL https://<servizio>.run.app/skill/main.py -o /tmp/abgm.py && python3 /tmp/abgm.py setup
 ```
 
 **Modo A**
@@ -193,7 +208,6 @@ cd ~/code/nissle-rnaseq && claude
 **Modo B**
 ```
 cd ~/code/nissle-rnaseq
-mkdir -p .agents/skills && ln -s ~/code/a-better-goal-mode/.claude/skills/a-better-goal-mode .agents/skills/
 codex --enable default_mode_request_user_input
 > $a-better-goal-mode Come trovo i promotori delle regioni DE? Paper in papers/
 ```
@@ -411,6 +425,51 @@ Pages covered: 1-14
    - suggerire una regola `deny Read(~/.config/a-better-goal-mode/**)` in `~/.claude/settings.json`;
    - in Codex, non disattivare il filtro di default sulle variabili.
 
+### 2.4b Installazione delle chiavi dentro l'harness (sostituisce `setup` come via principale)
+
+**Claude Code, via principale.** In `.claude-plugin/plugin.json` si dichiara `userConfig`:
+- `deepseek_api_key`, `kimi_api_key`, `bedrock_api_key` (+ `bedrock_region`, non sensibile), `datalab_api_key`: tutti `"type": "string"` e `"sensitive": true`;
+- tutti facoltativi, ma serve almeno una chiave per il critico.
+
+Come funziona:
+1. **All'installazione** (`/plugin install`, oppure `/plugin configure a-better-goal-mode` in un secondo momento) Claude Code mostra un dialog con l'input mascherato.
+2. **I valori sensibili finiscono nello storage sicuro** (keychain), non in `settings.json` né nella chat.
+3. **Le skill non vedono mai un valore sensibile:** nel testo della skill diventa un segnaposto. Così il modello non può leggerlo.
+
+**Come arriva la chiave al codice.** Il plugin dichiara anche un server MCP **locale** (stdio), che è lo stesso `main.py` in modalità server:
+```json
+"mcpServers": {
+  "abgm": {
+    "command": "python3",
+    "args": ["${CLAUDE_PLUGIN_ROOT}/skills/a-better-goal-mode/main.py", "mcp"],
+    "env": {
+      "DEEPSEEK_API_KEY": "${user_config.deepseek_api_key}",
+      "KIMI_API_KEY": "${user_config.kimi_api_key}",
+      "AWS_BEARER_TOKEN_BEDROCK": "${user_config.bedrock_api_key}",
+      "AWS_REGION": "${user_config.bedrock_region}",
+      "DATALAB_API_KEY": "${user_config.datalab_api_key}"
+    }
+  }
+}
+```
+- Le chiavi esistono **solo nell'ambiente di quel processo**: mai nella shell del modello, mai negli argomenti, mai nella chat.
+- `main.py mcp` è un server MCP stdio minimale, scritto con la sola libreria standard (`initialize`, `tools/list`, `tools/call`).
+- Espone tre tool: `convert_to_md`, `check_citation` e `critic`.
+- La skill usa questi tool. Bash resta solo come fallback, quando il server MCP non c'è.
+
+**Codex.** Non ho trovato nella documentazione un prompt di configurazione per i plugin. Quindi:
+1. il plugin dichiara lo stesso server MCP (`mcpServers` nel manifest, che Codex supporta), senza valori;
+2. **al primo uso**, se manca la chiave, il tool risponde: "Run once in your terminal: `python3 <percorso>/main.py setup`", con il percorso assoluto già pronto;
+3. `setup` chiede le chiavi con `getpass` e le salva in `~/.config/a-better-goal-mode/credentials` (permessi 0600);
+4. il server MCP legge quel file.
+
+Prima di implementare, verificare su Context7 se Codex ha aggiunto una configurazione utente per i plugin (per esempio `env_vars` o i managed secrets) e, se c'è, usarla.
+
+**Cosa non facciamo mai:**
+- chiedere la chiave al modello o in chat;
+- usare una form di elicitation MCP per segreti (la spec MCP lo vieta per i dati sensibili);
+- scrivere la chiave in `config.toml` o `settings.json` in chiaro.
+
 ### 2.5 Il critico: cosa prendiamo da PAL e consult-llm, e cosa no
 
 **Cosa prendiamo**
@@ -499,7 +558,7 @@ Prima di scrivere codice, verifica tutte le API su Context7.
 ### 3.2 MCP e route
 
 **MCP (`/mcp`)**
-- Skills provider con root `/app/skills`. Il Dockerfile ci copia `.claude/skills`, perché il provider salta le cartelle nascoste.
+- Skills provider con root `/app/skills`. Il Dockerfile ci copia `skills/`.
 - Token verifier Bearer.
 - Tool `critic(answer_markdown) -> list[dict]`, sincrono: niente Tasks.
 
@@ -539,6 +598,11 @@ Si cancella alla chiusura.
 
 **Agent SDK**
 - **Default Bedrock:** `CLAUDE_CODE_USE_BEDROCK=1`, `AWS_REGION`, `AWS_BEARER_TOKEN_BEDROCK` (da Secret Manager). È la stessa chiave del critico.
+- **Alternativa Claude Platform on AWS** (l'API nativa di Anthropic tramite l'account AWS):
+  - variabili: `CLAUDE_CODE_USE_ANTHROPIC_AWS=1`, `ANTHROPIC_AWS_WORKSPACE_ID`, `ANTHROPIC_AWS_API_KEY`, `AWS_REGION`;
+  - togli `CLAUDE_CODE_USE_BEDROCK`, che ha la precedenza;
+  - si paga tramite AWS Marketplace, quindi va usata **solo se** Luca verifica che i suoi crediti AWS coprono il Marketplace;
+  - non serve Kimi: quello resta comunque su Bedrock.
 - **Alternativa Vertex**, se i crediti del corso coprono i partner model:
   - `CLAUDE_CODE_USE_VERTEX=1`, `CLOUD_ML_REGION`, `ANTHROPIC_VERTEX_PROJECT_ID`;
   - autenticazione ADC con il service account di Cloud Run.
@@ -558,7 +622,7 @@ Si cancella alla chiusura.
 - **Limiti:** 50 MB e 3000 file.
 - **Esclusi:** binari, `.env*`, `*.pem`, `id_*` e file più grandi di 2 MB.
 - L'agente non ha Bash, quindi il codice clonato viene solo letto, mai eseguito.
-- `cwd` = cartella di sessione; `setting_sources=["project"]`; la skill sta in `<sessione>/.claude/skills/`.
+- `cwd` = cartella di sessione; `setting_sources=["project"]`; la skill viene copiata in `<sessione>/.claude/skills/a-better-goal-mode/` (filesystem skill dell'Agent SDK).
 - Il prompt iniziale è `/a-better-goal-mode <domanda>`.
 
 **Tool in-process** (`create_sdk_mcp_server`): `check_citation(answer)` e `critic(answer)`, che chiamano le funzioni pure di `main.py`. Così **Bash non serve**.
@@ -606,7 +670,7 @@ Si cancella alla chiusura.
 - **Un comando per ogni piattaforma:**
   - **Claude Code plugin marketplace:** `.claude-plugin/marketplace.json` e `plugin.json` alla root. Installazione con `/plugin marketplace add <owner>/a-better-goal-mode` e poi `/plugin install a-better-goal-mode`.
   - **skills.sh:** `npx skills add <owner>/a-better-goal-mode`.
-  - **Codex:** plugin oppure `.agents/skills` (le skill di Codex si distribuiscono come plugin).
+  - **Codex:** lo stesso repo, perché Codex legge `.claude-plugin/` come fallback.
   - **Live via MCP:** `claude mcp add`.
 
   Prima di implementare, verifica il formato attuale di marketplace e plugin su Context7 o nella documentazione di Claude Code.
@@ -712,7 +776,7 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 ## Hard rules
 - NEVER create, edit, or "improve" DESIGN.md or README.md. The owner writes them by hand.
 - No emojis anywhere.
-- `.claude/skills/a-better-goal-mode/` contains exactly SKILL.md and main.py.
+- `skills/a-better-goal-mode/` contains exactly SKILL.md and main.py.
 - In a user's repo the skill may only create `.research/ingested-papers/*.md` and
   `.research/notes.md`. main.py may cache itself only under ~/.cache/a-better-goal-mode/.
 - main.py client: Python 3.11+ standard library only; heavy deps imported lazily.
@@ -735,8 +799,8 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
   if the course credits cover partner models. Local .env is gitignored; commit .env.example only.
 
 ## Layout
-- .claude/skills/a-better-goal-mode/  SKILL.md, main.py
-- .agents/skills/a-better-goal-mode   symlink for Codex
+- skills/a-better-goal-mode/  SKILL.md, main.py
+- .claude-plugin/{plugin.json, marketplace.json}: one plugin for Claude Code AND Codex (Codex reads them as fallback); optional .codex-plugin/plugin.json
 - server/  app.py (entry, site, /health, /ws demo agent), mcp_setup.py (/mcp), convert_to_md.py
   (/convert + GCS cache), critic.py (/critic). Python modules use underscores (hyphens are not importable).
 - web/     static site (index.html, app.js, style.css, media/)
@@ -748,7 +812,7 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 
 ## Commands
 - Tests: pytest -q    Lint: ruff check . && ruff format --check .
-- Skill: python3 .claude/skills/a-better-goal-mode/main.py check_citation --root /path/to/any/project < answer.txt
+- Skill: python3 skills/a-better-goal-mode/main.py check_citation --root /path/to/any/project < answer.txt
 - Server: python3 -m server.app  (env: ACCESS_TOKEN, DATALAB_API_KEY, AWS_REGION,
   AWS_BEARER_TOKEN_BEDROCK, ABGM_BEDROCK_MODEL, CLAUDE_CODE_USE_BEDROCK (or _VERTEX + CLOUD_ML_REGION
   + ANTHROPIC_VERTEX_PROJECT_ID), ANTHROPIC_DEFAULT_OPUS_MODEL, ABGM_CACHE_BUCKET)

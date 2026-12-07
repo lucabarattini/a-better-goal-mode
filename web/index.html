@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>a-better-goal-mode</title>
+  <title>A better goal mode</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -41,6 +41,7 @@
         <h3>Claude Code</h3>
         <pre><code>/plugin marketplace add lucabarattini/a-better-goal-mode
 /plugin install a-better-goal-mode@lucabarattini</code></pre>
+        <p class="hint">You'll be asked for one key (DeepSeek, Kimi or Bedrock). It's stored in your system keychain and never shown to the model.</p>
         <p class="hint">Then ask: <code>/a-better-goal-mode How should I call DE genes in my time course? Papers are in papers/</code></p>
       </div>
       <div class="card">
@@ -48,6 +49,7 @@
         <pre><code>codex plugin marketplace add lucabarattini/a-better-goal-mode
 codex plugin add a-better-goal-mode@lucabarattini
 codex --enable default_mode_request_user_input</code></pre>
+        <p class="hint">On first use, the skill tells you the one command to save your key securely.</p>
         <p class="hint">Then ask: <code>$a-better-goal-mode How do I find promoters of my DE regions? Papers are in papers/</code></p>
       </div>
       <div class="card">
@@ -59,7 +61,7 @@ codex --enable default_mode_request_user_input</code></pre>
         <pre><code>npx skills add lucabarattini/a-better-goal-mode -a openclaw</code></pre>
       </div>
       <div class="card wide">
-        <h3>Add your keys (once, in your own terminal)</h3>
+        <h3>Antigravity and OpenClaw: add your keys once, in your own terminal</h3>
         <pre><code>curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;&amp; python3 /tmp/abgm.py setup</code></pre>
         <p class="hint">One of: Bedrock, Kimi or DeepSeek for the critic; optional Datalab for PDF conversion. Keys are stored in <code>~/.config/a-better-goal-mode/credentials</code> (0600) and never pass through the chat.</p>
       </div>
