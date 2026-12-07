@@ -347,3 +347,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   adapted from the 21st.dev star-on-github component (rainbow border and glow, count from the public
   GitHub API, hidden on error): big in the hero, compact in the header. Footer adapted from the
   21st.dev Tailark footer (centered brand, links, GitHub icon, copyright). GitHub left the pill nav.
+- 2026-12-07: hero text (eyebrow, headline, lede, CTA buttons), the video block and the Try it heading
+  were removed at the owner's request: the owner writes the site copy and will say what to add and
+  where. The hero keeps the wave-mesh canvas and the big Star on GitHub button.
