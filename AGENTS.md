@@ -403,3 +403,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   `git add -A` and pushed to the public repo. Removed from the index and added to .gitignore; the owner
   must rotate that key. No other key was ever committed (history scanned for the Bedrock, Claude
   Platform and Datalab keys).
+- 2026-12-07: Install section rebuilt as one tabbed snippet adapted from the 21st.dev kibo-ui Snippet
+  (React + Radix Tabs, rewritten in plain HTML/CSS/JS): tabs Claude Code, Codex, Antigravity, OpenClaw
+  (roles tab/tabpanel, arrow keys), one copy button for the active tab (shows a check), notes per tab.
+  Antigravity and OpenClaw tabs include the keys line; the separate keys card is gone. Install is at
+  least one screen tall and vertically centered so reading it never triggers the IDE snap (it did:
+  at 574 px the IDE top sat above the snap threshold). Hero canvas fades out at the bottom.

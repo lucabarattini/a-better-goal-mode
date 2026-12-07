@@ -1448,25 +1448,41 @@ function startWaveMesh(host, canvas) {
   );
 }
 
-// ----- A Copy button on every install command -----
-function bindCopyButtons() {
-  document.querySelectorAll(".install pre").forEach((pre) => {
-    const wrap = el("div", "code-wrap");
-    pre.replaceWith(wrap);
-    wrap.append(pre);
-    const button = el("button", "copy-btn", "Copy");
-    button.type = "button";
-    button.onclick = async () => {
-      await navigator.clipboard.writeText(pre.textContent.trim());
-      button.textContent = "Copied";
-      button.classList.add("done");
-      setTimeout(() => {
-        button.textContent = "Copy";
-        button.classList.remove("done");
-      }, 1500);
+// ----- Install snippet: tabs per agent (mouse and arrow keys) and one copy button for the active tab -----
+function bindSnippet() {
+  const tabs = [...document.querySelectorAll(".snippet-tab")];
+  const copy = $("snippet-copy");
+
+  const select = (tab) => {
+    tabs.forEach((other) => {
+      const active = other === tab;
+      other.setAttribute("aria-selected", String(active));
+      other.tabIndex = active ? 0 : -1;
+      $(other.getAttribute("aria-controls")).hidden = !active;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => select(tab);
+    tab.onkeydown = (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
     };
-    wrap.append(button);
   });
+
+  copy.onclick = async () => {
+    const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+    const code = $(active.getAttribute("aria-controls")).querySelector("pre").textContent.trim();
+    try {
+      await navigator.clipboard.writeText(code);
+      copy.classList.add("done");
+      setTimeout(() => copy.classList.remove("done"), 2000);
+    } catch {
+      copy.title = "Copy failed";
+    }
+  };
 }
 
 // ----- Star count on the GitHub buttons, from the public GitHub API; hidden if it fails -----
@@ -1486,7 +1502,7 @@ async function loadStars() {
 bindControls();
 startWaveMesh($("top"), $("hero-canvas"));
 loadStars();
-bindCopyButtons();
+bindSnippet();
 bindNavPill();
 bindFloatingNav();
 bindScrollStage();

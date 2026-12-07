@@ -36,34 +36,49 @@
       <h2>Install</h2>
       <p>One repo, four agents. Bring your own keys.</p>
     </div>
-    <div class="install-grid">
-      <div class="card">
-        <h3>Claude Code</h3>
+    <div class="snippet" id="install-snippet">
+      <div class="snippet-header">
+        <div class="snippet-tabs" role="tablist" aria-label="Install for">
+          <button type="button" class="snippet-tab" role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="true" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5 6.5 8 3 11.5M8 12h5"/></svg><span>Claude Code</span></button>
+          <button type="button" class="snippet-tab" role="tab" id="tab-codex" aria-controls="panel-codex" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Codex</span></button>
+          <button type="button" class="snippet-tab" role="tab" id="tab-antigravity" aria-controls="panel-antigravity" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2c2.5 1.6 3.5 4.2 3 7.5L8 12 5 9.5C4.5 6.2 5.5 3.6 8 2z"/><path d="M6 12.5 5 14.5M10 12.5l1 2"/><circle cx="8" cy="6.5" r="1.2"/></svg><span>Antigravity</span></button>
+          <button type="button" class="snippet-tab" role="tab" id="tab-openclaw" aria-controls="panel-openclaw" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3c-1.5 2-1.5 5 0 7l2.5 3M12 3c1.5 2 1.5 5 0 7L9.5 13M6.5 13h3"/></svg><span>OpenClaw</span></button>
+        </div>
+        <button type="button" class="snippet-copy" id="snippet-copy" aria-label="Copy commands">
+          <svg class="icon-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+          <svg class="icon-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+        </button>
+      </div>
+      <div class="snippet-panel" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude">
         <pre><code>/plugin marketplace add lucabarattini/a-better-goal-mode
 /plugin install a-better-goal-mode@lucabarattini</code></pre>
-        <p class="hint">You'll be asked for one key (DeepSeek, Kimi or Bedrock). It's stored in your system keychain and never shown to the model.</p>
-        <p class="hint">Then ask: <code>/a-better-goal-mode How should I call DE genes in my time course? Papers are in papers/</code></p>
+        <div class="snippet-notes">
+          <p class="snippet-note">You'll be asked for one key (DeepSeek, Kimi or Bedrock). It's stored in your system keychain and never shown to the model.</p>
+          <p class="snippet-note">Then ask: <code>/a-better-goal-mode How should I call DE genes in my time course? Papers are in papers/</code></p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Codex</h3>
+      <div class="snippet-panel" role="tabpanel" id="panel-codex" aria-labelledby="tab-codex" hidden>
         <pre><code>codex plugin marketplace add lucabarattini/a-better-goal-mode
 codex plugin add a-better-goal-mode@lucabarattini
 codex --enable default_mode_request_user_input</code></pre>
-        <p class="hint">On first use, the skill tells you the one command to save your key securely.</p>
-        <p class="hint">Then ask: <code>$a-better-goal-mode How do I find promoters of my DE regions? Papers are in papers/</code></p>
+        <div class="snippet-notes">
+          <p class="snippet-note">On first use, the skill tells you the one command to save your key securely.</p>
+          <p class="snippet-note">Then ask: <code>$a-better-goal-mode How do I find promoters of my DE regions? Papers are in papers/</code></p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Antigravity</h3>
-        <pre><code>npx skills add lucabarattini/a-better-goal-mode -a antigravity</code></pre>
+      <div class="snippet-panel" role="tabpanel" id="panel-antigravity" aria-labelledby="tab-antigravity" hidden>
+        <pre><code>npx skills add lucabarattini/a-better-goal-mode -a antigravity
+curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;&amp; python3 /tmp/abgm.py setup</code></pre>
+        <div class="snippet-notes">
+          <p class="snippet-note">The second line saves your keys once, in your own terminal: one of Bedrock, Kimi or DeepSeek for the critic, optional Datalab for PDFs. They go to ~/.config/a-better-goal-mode/credentials (0600) and never pass through the chat.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>OpenClaw</h3>
-        <pre><code>npx skills add lucabarattini/a-better-goal-mode -a openclaw</code></pre>
-      </div>
-      <div class="card wide">
-        <h3>Antigravity and OpenClaw: add your keys once, in your own terminal</h3>
-        <pre><code>curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;&amp; python3 /tmp/abgm.py setup</code></pre>
-        <p class="hint">One of: Bedrock, Kimi or DeepSeek for the critic; optional Datalab for PDF conversion. Keys are stored in <code>~/.config/a-better-goal-mode/credentials</code> (0600) and never pass through the chat.</p>
+      <div class="snippet-panel" role="tabpanel" id="panel-openclaw" aria-labelledby="tab-openclaw" hidden>
+        <pre><code>npx skills add lucabarattini/a-better-goal-mode -a openclaw
+curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;&amp; python3 /tmp/abgm.py setup</code></pre>
+        <div class="snippet-notes">
+          <p class="snippet-note">The second line saves your keys once, in your own terminal: one of Bedrock, Kimi or DeepSeek for the critic, optional Datalab for PDFs. They go to ~/.config/a-better-goal-mode/credentials (0600) and never pass through the chat.</p>
+        </div>
       </div>
     </div>
   </section>
