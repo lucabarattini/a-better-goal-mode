@@ -425,7 +425,7 @@ def test_commands_on_project(project, corpus, monkeypatch, capsys):
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permissions only")
 def test_setup(tmp_path, monkeypatch, capsys):
     path = tmp_path / "cfg" / "credentials"
-    answers = iter(["", "", "", "datalab-secret-999", ""])
+    answers = iter(["", "", "", "datalab-secret-999"])
     monkeypatch.setattr(skill.getpass, "getpass", lambda prompt: next(answers))
 
     assert skill.main(["setup", "--path", str(path)]) == 0
@@ -435,7 +435,7 @@ def test_setup(tmp_path, monkeypatch, capsys):
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
     assert "datalab-secret-999" not in output
-    assert "Configured: DATALAB_API_KEY" in output
+    assert "Saved: Datalab API key (PDF to Markdown)" in output
 
 
 # ----- convert_to_md with a fake Datalab backend writes one titled file per unique PDF -----

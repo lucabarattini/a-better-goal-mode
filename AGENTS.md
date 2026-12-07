@@ -416,3 +416,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - Tab logos: Claude Code, Antigravity and OpenClaw images supplied by the owner, white background made
   transparent, cropped, 128 px PNG in web/media/logos/. Codex keeps the generic icon (no logo supplied).
 - 2026-12-07: setup asked AWS_REGION for Bedrock but the critic reads ABGM_BEDROCK_REGION; setup now asks ABGM_BEDROCK_REGION.
+- 2026-12-07 (owner): the skill is for third parties (e.g. paper co-authors) who install it on their own
+  machines with their own keys; the owner is the only evaluator. setup no longer asks for ABGM_TOKEN
+  (our server token stays supported if set by hand, but users are not told about it). setup prompts use
+  plain names: "Bedrock API key", "Kimi API key", "DeepSeek API key", "Datalab API key (PDF to
+  Markdown)", "Bedrock region"; env var names (AWS_BEARER_TOKEN_BEDROCK etc.) stay internal. Use plain
+  product names in anything a user reads.

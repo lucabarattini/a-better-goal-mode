@@ -38,6 +38,12 @@ SECRET_KEYS = (
     "DATALAB_API_KEY",
     "ABGM_TOKEN",
 )
+SETUP_PROMPTS = (
+    ("AWS_BEARER_TOKEN_BEDROCK", "Bedrock API key (critic: Kimi K3 on Bedrock)"),
+    ("KIMI_API_KEY", "Kimi API key (critic)"),
+    ("DEEPSEEK_API_KEY", "DeepSeek API key (critic)"),
+    ("DATALAB_API_KEY", "Datalab API key (PDF to Markdown)"),
+)
 CONFIG_KEYS = (
     "AWS_REGION",
     "ABGM_SERVER_URL",
@@ -1223,15 +1229,16 @@ def run_setup_command(args):
                 key, value = line.split("=", 1)
                 current[key.strip()] = value.strip()
 
-    print(f"Keys are stored in {path} (mode 600). Leave blank to keep the current value.")
-    print("All keys are optional. Nothing you type is shown.")
-    for key in SECRET_KEYS:
-        mark = " [set]" if current.get(key) else ""
-        value = getpass.getpass(f"{key}{mark}: ").strip()
+    print("One critic key is enough: Bedrock, Kimi or DeepSeek.")
+    print("Datalab is only for PDF to Markdown; skip it if Marker is installed.")
+    print(f"Keys are saved in {path}, readable only by you. Nothing you type is shown; Enter keeps the current value.")
+    for key, label in SETUP_PROMPTS:
+        mark = " (already set)" if current.get(key) else ""
+        value = getpass.getpass(f"{label}{mark}: ").strip()
         if value:
             current[key] = value
     if current.get("AWS_BEARER_TOKEN_BEDROCK"):
-        region = input(f"ABGM_BEDROCK_REGION [{current.get('ABGM_BEDROCK_REGION', 'us-east-1')}]: ").strip()
+        region = input(f"Bedrock region [{current.get('ABGM_BEDROCK_REGION', 'us-east-1')}]: ").strip()
         current["ABGM_BEDROCK_REGION"] = region or current.get("ABGM_BEDROCK_REGION", "us-east-1")
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1239,7 +1246,9 @@ def run_setup_command(args):
         path.parent.chmod(0o700)
     write_file_atomically(path, "".join(f"{key}={value}\n" for key, value in current.items() if value), 0o600)
 
-    print("Configured: " + (", ".join(key for key in current if current[key]) or "nothing"))
+    labels = dict(SETUP_PROMPTS)
+    saved = [labels[key] for key in labels if current.get(key)]
+    print("Saved: " + (", ".join(saved) or "nothing"))
     print(f'Tip: add "deny": ["Read({path.parent}/**)"] to ~/.claude/settings.json permissions.')
     return 0
 
