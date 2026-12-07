@@ -1222,7 +1222,199 @@ function bindScrollStage() {
   });
 }
 
+// ----- Hex colour to "r,g,b" for rgba() strings -----
+function hexToRgb(hex) {
+  const value = parseInt(hex.trim().replace("#", ""), 16);
+  return `${(value >> 16) & 255},${(value >> 8) & 255},${value & 255}`;
+}
+
+// ----- Wave mesh hero: a field of dots rolling to the horizon, a hill under the pointer, rings on click -----
+function startWaveMesh(host, canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const CAM = 0.62;
+  const NEAR = 0.35;
+  const FAR = 3.4;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = !matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const dpr = Math.min(devicePixelRatio, 2);
+  const pointer = { x: 0, z: 1.4, s: 0, tx: 0, tz: 1.4, ts: 0 };
+  const rings = [];
+  const start = performance.now();
+  let width = 0;
+  let height = 0;
+  let cols = 0;
+  let rows = 0;
+  let focal = 0;
+  let horizon = 0;
+  let raf = 0;
+  let visible = true;
+  let last = 0;
+  let dot = "";
+  let accent = "";
+
+  const readColors = () => {
+    const style = getComputedStyle(document.documentElement);
+    dot = hexToRgb(style.getPropertyValue("--wave-dot") || "#c9d6ea");
+    accent = hexToRgb(style.getPropertyValue("--wave-accent") || "#f0b37a");
+  };
+
+  const resize = () => {
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    if (w === width && h === height) return;
+    width = w;
+    height = h;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    focal = Math.max(width, height * 1.2) * 0.55;
+    horizon = height * 0.42;
+    cols = Math.round(Math.min(150, Math.max(56, width / 9)));
+    rows = Math.round(Math.min(90, Math.max(48, height / 9.5)));
+  };
+
+  const halfWidth = () => (width / 2 / focal) * FAR * 1.05;
+
+  const surface = (x, z, t) => {
+    let y = 0.085 * Math.sin(x * 2.2 + t * 0.7) + 0.07 * Math.sin(z * 2.9 - t * 0.9 + x * 0.8) + 0.03 * Math.sin((x + z) * 6.1 + t * 1.6);
+    if (pointer.s > 0.01) {
+      const d2 = (x - pointer.x) ** 2 + (z - pointer.z) ** 2;
+      y += 0.24 * pointer.s * Math.exp(-d2 / 0.07);
+    }
+    for (const ring of rings) {
+      const age = t - ring.t;
+      const distance = Math.hypot(x - ring.x, z - ring.z);
+      y += 0.2 * Math.exp(-((distance - age * 1.15) ** 2) / 0.014) * Math.exp(-age * 0.75);
+    }
+    return y;
+  };
+
+  const frame = (t) => {
+    ctx.clearRect(0, 0, width, height);
+    pointer.x += (pointer.tx - pointer.x) * 0.1;
+    pointer.z += (pointer.tz - pointer.z) * 0.1;
+    pointer.s += (pointer.ts - pointer.s) * 0.06;
+    while (rings.length && t - rings[0].t > 5) rings.shift();
+
+    const half = halfWidth();
+    const hot = [];
+    for (let j = 0; j < rows; j++) {
+      const z = FAR * Math.pow(NEAR / FAR, j / (rows - 1));
+      const fog = Math.pow(1 - (z - NEAR) / (FAR - NEAR), 1.25);
+      const size = Math.max(0.8, Math.min(3.2, 2.3 / z));
+      ctx.fillStyle = `rgba(${dot},${(0.12 + fog * 0.85).toFixed(3)})`;
+      for (let i = 0; i < cols; i++) {
+        const x = -half + (i / (cols - 1)) * half * 2;
+        const y = surface(x, z, t);
+        const sx = width / 2 + (x / z) * focal;
+        if (sx < -4 || sx > width + 4) continue;
+        const sy = horizon + ((CAM - y) / z) * focal;
+        if (y > 0.16) {
+          hot.push(sx, sy, size, fog);
+          continue;
+        }
+        ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
+      }
+    }
+
+    for (let k = 0; k < hot.length; k += 4) {
+      ctx.fillStyle = `rgba(${accent},${(0.2 + hot[k + 3] * 0.8).toFixed(3)})`;
+      const s = hot[k + 2] * 1.15;
+      ctx.fillRect(hot[k] - s / 2, hot[k + 1] - s / 2, s, s);
+    }
+  };
+
+  const now = () => (performance.now() - start) / 1000;
+  const loop = (ms) => {
+    if (!visible || document.hidden) {
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+    if (coarse && ms - last < 30) return;
+    last = ms;
+    resize();
+    frame(now());
+  };
+  const wake = () => {
+    if (!reduced && !raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
+  };
+
+  const ground = (event) => {
+    const box = host.getBoundingClientRect();
+    const sx = event.clientX - box.left;
+    const sy = event.clientY - box.top;
+    if (sx < 0 || sy < 0 || sx > box.width || sy > box.height || sy <= horizon + 4) return null;
+    const z = Math.min(FAR, Math.max(NEAR, (CAM * focal) / (sy - horizon)));
+    return { x: ((sx - width / 2) * z) / focal, z };
+  };
+
+  readColors();
+  resize();
+  frame(reduced ? 3 : 0);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    wake();
+  }).observe(host);
+  new ResizeObserver(() => {
+    resize();
+    if (reduced) frame(3);
+  }).observe(host);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    readColors();
+    if (reduced) frame(3);
+  });
+  document.addEventListener("visibilitychange", wake);
+  if (reduced) return;
+
+  wake();
+  if (!coarse) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        const point = ground(event);
+        if (point) {
+          pointer.tx = point.x;
+          pointer.tz = point.z;
+          if (pointer.s < 0.05) {
+            pointer.x = point.x;
+            pointer.z = point.z;
+          }
+        }
+        pointer.ts = point ? 1 : 0;
+      },
+      { passive: true },
+    );
+  }
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      const point = ground(event);
+      if (point) rings.push({ x: point.x, z: point.z, t: now() });
+    },
+    { passive: true },
+  );
+}
+
+// ----- Star count on the GitHub buttons, from the public GitHub API; hidden if it fails -----
+async function loadStars() {
+  const slots = document.querySelectorAll("[data-stars]");
+  try {
+    const response = await fetch("https://api.github.com/repos/lucabarattini/a-better-goal-mode");
+    if (!response.ok) throw new Error(String(response.status));
+    const count = (await response.json()).stargazers_count;
+    const text = count >= 1000 ? `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(count);
+    slots.forEach((slot) => (slot.textContent = text));
+  } catch {
+    slots.forEach((slot) => slot.parentElement.remove());
+  }
+}
+
 bindControls();
+startWaveMesh($("top"), $("hero-canvas"));
+loadStars();
 bindNavPill();
 bindScrollStage();
 connect();

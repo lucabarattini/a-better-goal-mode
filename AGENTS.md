@@ -97,7 +97,8 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 - web/     static site (index.html, app.js, style.css, media/)
 - demo/RNA-SEQ/  main.py (seed | list | rename), papers.json. No demo project: users open their own
   folder (browser folder picker or public GitHub URL).
-- eval/RNA-SEQ-Eval/  main.py (run | labels | report, questions and checklists inline), labels.csv, results.json
+- eval/RNA-SEQ-Eval/  main.py (run | labels | report; QUESTIONS list at the top, filled by the owner), labels.csv,
+  results.json
   (eval is at the repo root, not inside demo/)
 - tests/test.py  the single pytest file for the whole repo
 - Server, demo and eval get the skill from server.config (`skill`, loaded by file path).
@@ -337,3 +338,12 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   IDE sits in a 175vh scroll stage and grows from a card to full screen (CSS var --p from scroll);
   "Try it" links jump to the full-screen position; the top bar hides at full screen. Disabled on
   narrow screens and with prefers-reduced-motion. Footer reduced to the GitHub link (owner request).
+- 2026-12-07: eval questions and checklists removed (owner will provide the questions; no checklist).
+  QUESTIONS = [] at the top of eval main.py, ids q1, q2...; decision recall metric and checklist
+  columns removed from labels and report.
+- Site: hero uses a wave-mesh canvas adapted from the 21st.dev WaveMesh component (React, rewritten
+  as plain canvas 2D: same projection, fog, pointer hill, click rings; pauses off screen and under
+  prefers-reduced-motion; colors from --wave-dot/--wave-accent per theme). Star on GitHub button
+  adapted from the 21st.dev star-on-github component (rainbow border and glow, count from the public
+  GitHub API, hidden on error): big in the hero, compact in the header. Footer adapted from the
+  21st.dev Tailark footer (centered brand, links, GitHub icon, copyright). GitHub left the pill nav.
