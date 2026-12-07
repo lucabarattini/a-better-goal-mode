@@ -1231,8 +1231,8 @@ def run_setup_command(args):
         if value:
             current[key] = value
     if current.get("AWS_BEARER_TOKEN_BEDROCK"):
-        region = input(f"AWS_REGION [{current.get('AWS_REGION', 'us-east-1')}]: ").strip()
-        current["AWS_REGION"] = region or current.get("AWS_REGION", "us-east-1")
+        region = input(f"ABGM_BEDROCK_REGION [{current.get('ABGM_BEDROCK_REGION', 'us-east-1')}]: ").strip()
+        current["ABGM_BEDROCK_REGION"] = region or current.get("ABGM_BEDROCK_REGION", "us-east-1")
 
     path.parent.mkdir(parents=True, exist_ok=True)
     if os.name != "nt":

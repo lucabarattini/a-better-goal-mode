@@ -415,3 +415,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   starting Codex is a separate note ("in your project, on its own line").
 - Tab logos: Claude Code, Antigravity and OpenClaw images supplied by the owner, white background made
   transparent, cropped, 128 px PNG in web/media/logos/. Codex keeps the generic icon (no logo supplied).
+- 2026-12-07: setup asked AWS_REGION for Bedrock but the critic reads ABGM_BEDROCK_REGION; setup now asks ABGM_BEDROCK_REGION.
