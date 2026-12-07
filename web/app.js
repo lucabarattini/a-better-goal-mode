@@ -1172,14 +1172,34 @@ function bindNavPill() {
     cursor.style.width = `${item.offsetWidth}px`;
     cursor.style.opacity = "1";
   };
-  pill.querySelectorAll("a").forEach((link) => {
+  pill.querySelectorAll("a:not(.star-btn)").forEach((link) => {
     link.addEventListener("mouseenter", () => moveTo(link));
     link.addEventListener("focus", () => moveTo(link));
   });
+  pill.querySelector(".star-btn").addEventListener("mouseenter", () => (cursor.style.opacity = "0"));
   pill.addEventListener("mouseleave", () => (cursor.style.opacity = "0"));
   pill.addEventListener("focusout", (event) => {
     if (!pill.contains(event.relatedTarget)) cursor.style.opacity = "0";
   });
+}
+
+// ----- Floating pill: hides while scrolling down, comes back when scrolling up or near the top -----
+function bindFloatingNav() {
+  const nav = $("topnav");
+  let lastY = window.scrollY;
+  let queued = false;
+
+  window.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const y = window.scrollY;
+      if (y < 80 || y < lastY - 4) nav.classList.remove("away");
+      else if (y > lastY + 4) nav.classList.add("away");
+      lastY = y;
+    });
+  }, { passive: true });
 }
 
 // ----- Snap stage: crossing about an inch into the IDE zone snaps the page to it and makes it full screen -----
@@ -1447,6 +1467,7 @@ bindControls();
 startWaveMesh($("top"), $("hero-canvas"));
 loadStars();
 bindNavPill();
+bindFloatingNav();
 bindScrollStage();
 connect();
 loadResults();

@@ -358,3 +358,8 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   (also re-enters). The nav "Try it" link snaps straight in. overscroll-behavior: contain was removed
   from the trace, otherwise the wheel could never leave full screen. Verified with Playwright wheel
   events (snap after 120 px, exit after 300 px, re-snap from below, Escape, button, nav link).
+- 2026-12-07: top bar removed (no background, border or brand). The pill nav floats free, fixed and
+  centered 40 px from the top, with the Star on GitHub button inside as its last item (rounded variant,
+  excluded from the sliding cursor and from the pill link styles). It hides while scrolling down,
+  comes back when scrolling up or near the top, and stays hidden while the IDE is full screen.
+  Sections have scroll-margin-top so anchors land below the pill.
