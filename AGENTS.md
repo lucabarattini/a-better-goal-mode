@@ -350,3 +350,11 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-07: hero text (eyebrow, headline, lede, CTA buttons), the video block and the Try it heading
   were removed at the owner's request: the owner writes the site copy and will say what to add and
   where. The hero keeps the wave-mesh canvas and the big Star on GitHub button.
+- 2026-12-07: the scroll-linked IDE growth (175vh stage, --p) was replaced by a snap (owner found the
+  gradual growth useless). The stage is 100vh; crossing about an inch (96 px) into it while scrolling
+  down (or back up from below) snaps the page to the stage and switches the IDE to full screen with a
+  0.5 s transition; wheel and touch input are held during the 650 ms snap, then the position is
+  realigned. Leaving: keep scrolling past 96 px, Escape, or the full-screen button in the IDE title bar
+  (also re-enters). The nav "Try it" link snaps straight in. overscroll-behavior: contain was removed
+  from the trace, otherwise the wheel could never leave full screen. Verified with Playwright wheel
+  events (snap after 120 px, exit after 300 px, re-snap from below, Escape, button, nav link).

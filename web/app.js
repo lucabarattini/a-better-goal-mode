@@ -1182,41 +1182,72 @@ function bindNavPill() {
   });
 }
 
-// ----- Scroll stage: the IDE grows from a card to full screen while its section is pinned -----
+// ----- Snap stage: crossing about an inch into the IDE zone snaps the page to it and makes it full screen -----
 function bindScrollStage() {
   const stage = $("ide-stage");
-  const pinned = () => getComputedStyle(stage.firstElementChild).position === "sticky";
+  const INCH = 96;
+  const enabled = () => window.innerWidth > 860;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastY = window.scrollY;
+  let settling = false;
   let queued = false;
 
-  const update = () => {
+  const setFull = (on) => {
+    stage.classList.toggle("full", on);
+    document.body.classList.toggle("ide-full", on);
+    $("toggle-full").setAttribute("aria-pressed", String(on));
+  };
+
+  const holdScroll = (event) => {
+    if (settling) event.preventDefault();
+  };
+
+  const snapIn = () => {
+    settling = true;
+    setFull(true);
+    const target = () => stage.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: target(), behavior: reduced ? "auto" : "smooth" });
+    setTimeout(() => {
+      if (Math.abs(stage.getBoundingClientRect().top) > 1) window.scrollTo({ top: target(), behavior: "auto" });
+      settling = false;
+      lastY = window.scrollY;
+    }, reduced ? 50 : 650);
+  };
+
+  const check = () => {
     queued = false;
-    if (!pinned()) {
-      stage.style.setProperty("--p", "0");
-      document.body.classList.remove("ide-full");
+    if (!enabled() || settling) {
+      lastY = window.scrollY;
       return;
     }
     const box = stage.getBoundingClientRect();
-    const travel = Math.max(1, box.height - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, -box.top / travel));
-    stage.style.setProperty("--p", progress.toFixed(4));
-    document.body.classList.toggle("ide-full", progress > 0.02 && box.bottom > window.innerHeight * 0.5);
+    const down = window.scrollY > lastY;
+    const up = window.scrollY < lastY;
+    lastY = window.scrollY;
+    const full = stage.classList.contains("full");
+
+    if (!full && down && box.top < window.innerHeight - INCH && box.top > 0) snapIn();
+    else if (!full && up && box.bottom > INCH && box.top < 0) snapIn();
+    else if (full && (box.top > INCH || box.bottom < window.innerHeight - INCH)) setFull(false);
   };
-  const schedule = () => {
+
+  window.addEventListener("scroll", () => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(update);
-  };
+    requestAnimationFrame(check);
+  }, { passive: true });
 
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-  update();
-
+  window.addEventListener("wheel", holdScroll, { passive: false });
+  window.addEventListener("touchmove", holdScroll, { passive: false });
+  $("toggle-full").onclick = () => (stage.classList.contains("full") ? setFull(false) : snapIn());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && stage.classList.contains("full") && !document.querySelector("dialog[open]")) setFull(false);
+  });
   document.querySelectorAll('a[data-full="true"]').forEach((link) => {
     link.addEventListener("click", (event) => {
-      if (!pinned()) return;
+      if (!enabled()) return;
       event.preventDefault();
-      const top = stage.getBoundingClientRect().top + window.scrollY + stage.offsetHeight - window.innerHeight;
-      window.scrollTo({ top, behavior: "smooth" });
+      snapIn();
       history.replaceState(null, "", "#try");
     });
   });
