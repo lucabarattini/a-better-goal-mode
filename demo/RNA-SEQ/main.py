@@ -8,8 +8,8 @@ from pathlib import Path
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 from pypdf import PdfReader
 
-from scripts import cache
-from scripts.config import build_agent_env, load_dotenv, skill
+from server import cache
+from server.config import build_agent_env, load_dotenv, skill
 from server.convert_to_md import convert_pdf_bytes
 
 DEMO_DIR = Path(__file__).resolve().parent

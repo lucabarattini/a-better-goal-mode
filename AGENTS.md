@@ -55,7 +55,7 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 ## Hard rules
 - NEVER create, edit, or "improve" DESIGN.md or README.md. The owner writes them by hand.
 - No emojis anywhere. No em dashes anywhere (code, charts, prose).
-- `.claude/skills/a-better-goal-mode/` contains exactly SKILL.md and main.py. main.py must stay
+- `skills/a-better-goal-mode/` contains exactly SKILL.md and main.py. main.py must stay
   self-contained: convert, coverage and citation checks must work in Claude Code and Codex alone.
 - In a user's repo the skill may only create `.research/ingested-papers/*.md` and
   `.research/notes.md`. main.py may cache itself only under ~/.cache/a-better-goal-mode/.
@@ -85,31 +85,30 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 ## Code style (owner rules, see top of this file)
 - Every function has a `# ----- <scope of the function> -----` line right above its def.
 - No other comments. Blank lines between the logical blocks of a function.
-- Shared helpers for server, demo and eval go in scripts/ and are imported (never in the skill).
+- Shared helpers for server, demo and eval live in server/ (config.py, cache.py) and are imported
+  from there (never in the skill). There is no separate scripts/ folder (owner decision 2026-12-07).
 
 ## Layout
-- .claude/skills/a-better-goal-mode/  SKILL.md, main.py
-- .agents/skills/a-better-goal-mode   symlink for Codex
+- skills/a-better-goal-mode/  SKILL.md, main.py (visible top-level folder: the default skills/ layout of
+  Claude Code plugins, found by the marketplace, skills.sh and the MCP skills provider)
 - .claude-plugin/  marketplace.json, plugin.json
 - server/  app.py (entry, site, /health, /web-socket demo agent), mcp_setup.py (/mcp), convert_to_md.py
   (/convert + GCS cache), critic.py (/critic). Python modules use underscores.
-- scripts/  helpers shared by server, demo and eval
 - web/     static site (index.html, app.js, style.css, media/)
 - demo/RNA-SEQ/  main.py (seed | list | rename), papers.json. No demo project: users open their own
   folder (browser folder picker or public GitHub URL).
-- eval/RNA-SEQ-Eval/  main.py (run | labels | report), questions.yaml, labels.csv, results.json
+- eval/RNA-SEQ-Eval/  main.py (run | labels | report, questions and checklists inline), labels.csv, results.json
   (eval is at the repo root, not inside demo/)
 - tests/test.py  the single pytest file for the whole repo
-- Server, demo and eval import the skill as `import main as skill` (PYTHONPATH includes the skill
-  folder; scripts/ adds it when run locally).
+- Server, demo and eval get the skill from server.config (`skill`, loaded by file path).
 
 ## Commands
 - Dependencies: uv only (pyproject.toml dependency groups `server` and `dev`, uv.lock committed,
   .python-version 3.12). Setup: `uv sync`. Add a package: `uv add --group server <pkg>`.
 - Tests: uv run pytest -q (tests/test.py)    Lint: uv run ruff check . && uv run ruff format --check .
-- Skill: python3 .claude/skills/a-better-goal-mode/main.py check_citation --root /path/to/project < answer.txt
-- Coverage: python3 .claude/skills/a-better-goal-mode/main.py coverage --root /path/to/project
-- Server: uv run python -m server.app  (env: ACCESS_TOKEN, DATALAB_API_KEY, AWS_REGION,
+- Skill: python3 skills/a-better-goal-mode/main.py check_citation --root /path/to/project < answer.txt
+- Coverage: python3 skills/a-better-goal-mode/main.py coverage --root /path/to/project
+- Server: uv run abgm-server (same as uv run python -m server.app)  (env: ACCESS_TOKEN, DATALAB_API_KEY, AWS_REGION,
   AWS_BEARER_TOKEN_BEDROCK, ABGM_BEDROCK_MODEL, CLAUDE_CODE_USE_BEDROCK, ANTHROPIC_DEFAULT_OPUS_MODEL,
   ABGM_CACHE_BUCKET)
 - Local critic: ABGM_CRITIC=bedrock|kimi|deepseek|server|off; auto order AWS_BEARER_TOKEN_BEDROCK,
@@ -322,3 +321,19 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - This project's own GCP cost is small (models are billed on AWS); keep a budget alert on it.
 - 2026-12-07: the demo socket route is now /web-socket (was /ws), owner request to use full names.
   ws:// and wss:// URL schemes and uvicorn's ws_max_size keep their names. plan.md is untouched.
+
+## 2026-12-07 Checkpoint 6: one code folder, visible skill folder, site polish
+- scripts/ merged into server/ (server/config.py, server/cache.py); imports are `from server import
+  cache` and `from server.config import ...` (owner did not want two folders).
+- The skill moved from .claude/skills/a-better-goal-mode/ to skills/a-better-goal-mode/ (visible,
+  standard plugin layout; plugin.json needs no custom skills path; the MCP provider serves
+  skills/ directly; Dockerfile no longer copies it). .agents/ symlink removed; Codex users link the
+  folder into their own repo (Quickstart).
+- eval questions.yaml removed: the 6 questions and checklists are constants in eval main.py;
+  pyyaml dropped from the dev group.
+- Docker kept: Cloud Run runs a container image, and we need git in it (GitHub clone) plus uv.
+- Site: header uses a pill nav adapted from the 21st.dev "nav-header" prompt (React + framer-motion,
+  rewritten in plain CSS/JS: sliding cursor, mix-blend-difference text, keyboard focus). The Try it
+  IDE sits in a 175vh scroll stage and grows from a card to full screen (CSS var --p from scroll);
+  "Try it" links jump to the full-screen position; the top bar hides at full screen. Disabled on
+  narrow screens and with prefers-reduced-motion. Footer reduced to the GitHub link (owner request).

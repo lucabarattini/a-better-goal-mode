@@ -4,7 +4,7 @@ import json
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from scripts.config import build_server_credentials, check_bearer_header, skill
+from server.config import build_server_credentials, check_bearer_header, skill
 
 MAX_BODY_BYTES = 256 * 1024
 

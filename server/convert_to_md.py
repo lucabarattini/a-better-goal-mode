@@ -5,8 +5,8 @@ import os
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from scripts import cache
-from scripts.config import check_bearer_header, skill
+from server import cache
+from server.config import check_bearer_header, skill
 
 MAX_PDF_BYTES = 20 * 1024 * 1024
 DATALAB_PARALLEL_LIMIT = asyncio.Semaphore(4)

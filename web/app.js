@@ -1161,6 +1161,69 @@ function bindControls() {
   $("mcp-command").textContent = `claude mcp add --transport http a-better-goal-mode ${location.origin}/mcp --header "Authorization: Bearer <token>"`;
 }
 
+// ----- Pill navigation: a cursor slides under the hovered or focused link -----
+function bindNavPill() {
+  const pill = $("nav-pill");
+  const cursor = pill.querySelector(".nav-cursor");
+
+  const moveTo = (link) => {
+    const item = link.parentElement;
+    cursor.style.left = `${item.offsetLeft}px`;
+    cursor.style.width = `${item.offsetWidth}px`;
+    cursor.style.opacity = "1";
+  };
+  pill.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("mouseenter", () => moveTo(link));
+    link.addEventListener("focus", () => moveTo(link));
+  });
+  pill.addEventListener("mouseleave", () => (cursor.style.opacity = "0"));
+  pill.addEventListener("focusout", (event) => {
+    if (!pill.contains(event.relatedTarget)) cursor.style.opacity = "0";
+  });
+}
+
+// ----- Scroll stage: the IDE grows from a card to full screen while its section is pinned -----
+function bindScrollStage() {
+  const stage = $("ide-stage");
+  const pinned = () => getComputedStyle(stage.firstElementChild).position === "sticky";
+  let queued = false;
+
+  const update = () => {
+    queued = false;
+    if (!pinned()) {
+      stage.style.setProperty("--p", "0");
+      document.body.classList.remove("ide-full");
+      return;
+    }
+    const box = stage.getBoundingClientRect();
+    const travel = Math.max(1, box.height - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, -box.top / travel));
+    stage.style.setProperty("--p", progress.toFixed(4));
+    document.body.classList.toggle("ide-full", progress > 0.02 && box.bottom > window.innerHeight * 0.5);
+  };
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
+
+  document.querySelectorAll('a[data-full="true"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!pinned()) return;
+      event.preventDefault();
+      const top = stage.getBoundingClientRect().top + window.scrollY + stage.offsetHeight - window.innerHeight;
+      window.scrollTo({ top, behavior: "smooth" });
+      history.replaceState(null, "", "#try");
+    });
+  });
+}
+
 bindControls();
+bindNavPill();
+bindScrollStage();
 connect();
 loadResults();

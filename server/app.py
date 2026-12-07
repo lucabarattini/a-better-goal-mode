@@ -30,8 +30,8 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from scripts import cache
-from scripts.config import REPO_ROOT, SKILL_DIR, build_agent_env, check_token, load_dotenv, skill
+from server import cache
+from server.config import REPO_ROOT, SKILL_DIR, build_agent_env, check_token, load_dotenv, skill
 from server.convert_to_md import convert_pdf_bytes, serve_convert
 from server.critic import run_server_critic, serve_critic
 from server.mcp_setup import mcp_app

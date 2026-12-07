@@ -4,8 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
-    PYTHONPATH=/app:/app/.claude/skills/a-better-goal-mode \
-    ABGM_SKILLS_ROOT=/app/skills
+    PYTHONPATH=/app:/app/skills/a-better-goal-mode
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
@@ -17,9 +16,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-default-groups --group server --no-install-project
 
 COPY . .
-RUN mkdir -p /app/skills \
-    && cp -R .claude/skills/a-better-goal-mode /app/skills/ \
-    && useradd --create-home app \
+RUN useradd --create-home app \
     && chown -R app /app
 
 USER app

@@ -5,11 +5,10 @@ from fastmcp import FastMCP
 from fastmcp.server.auth import AccessToken, TokenVerifier
 from fastmcp.skills.provider import SkillsDirectoryProvider
 
-from scripts.config import REPO_ROOT, check_token
+from server.config import REPO_ROOT, check_token
 from server.critic import run_server_critic
 
-SKILLS_ROOT = Path(os.environ.get("ABGM_SKILLS_ROOT", "/app/skills"))
-LOCAL_SKILLS_ROOT = REPO_ROOT / ".claude" / "skills"
+SKILLS_ROOT = Path(os.environ.get("ABGM_SKILLS_ROOT", REPO_ROOT / "skills"))
 
 
 class SharedTokenVerifier(TokenVerifier):
@@ -21,11 +20,6 @@ class SharedTokenVerifier(TokenVerifier):
         return AccessToken(token=token, client_id="abgm-user", scopes=[])
 
 
-# ----- Skills folder: /app/skills in the container, .claude/skills when developing -----
-def find_skills_root():
-    return SKILLS_ROOT if SKILLS_ROOT.exists() else LOCAL_SKILLS_ROOT
-
-
 # ----- MCP server: the skill over Skills-over-MCP plus the critic tool -----
 def build_mcp():
     mcp = FastMCP(
@@ -34,7 +28,7 @@ def build_mcp():
             "Serves the a-better-goal-mode skill. Read skill://a-better-goal-mode/SKILL.md and follow it. "
             "The critic tool reviews a tagged answer with Kimi on Bedrock."
         ),
-        providers=[SkillsDirectoryProvider(find_skills_root())],
+        providers=[SkillsDirectoryProvider(SKILLS_ROOT)],
         auth=SharedTokenVerifier(),
     )
 

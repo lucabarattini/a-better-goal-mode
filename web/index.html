@@ -8,14 +8,16 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <nav class="topnav">
+  <nav class="topnav" id="topnav">
     <a class="brand" href="#top">a-better-goal-mode</a>
-    <div class="topnav-links">
-      <a href="#try">Try it</a>
-      <a href="#quickstart">Install</a>
-      <a href="#benchmark">Results</a>
-      <a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a>
-    </div>
+    <ul class="nav-pill" id="nav-pill">
+      <li><a href="#try" data-full="true">Try it</a></li>
+      <li><a href="#quickstart">Install</a></li>
+      <li><a href="#benchmark">Results</a></li>
+      <li><a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a></li>
+      <li class="nav-cursor" aria-hidden="true"></li>
+    </ul>
+    <span class="topnav-spacer"></span>
   </nav>
 
   <header class="hero" id="top">
@@ -23,7 +25,7 @@
     <h1>Read every paper.<br>Prove every citation.</h1>
     <p class="lede">Give a model your repo and 25 papers and it skims, cites pages it never read, and mixes evidence with guesses. This skill makes it read everything, ask before it answers, tag every claim, check every quote in code, and take criticism from another model family.</p>
     <div class="hero-actions">
-      <a class="btn primary" href="#try">Try it on the demo papers</a>
+      <a class="btn primary" href="#try" data-full="true">Try it on the demo papers</a>
       <a class="btn" href="#quickstart">Install the skill</a>
     </div>
     <div class="hero-media" id="hero-media"></div>
@@ -33,12 +35,16 @@
     <video controls preload="metadata" src="/static/media/demo.mp4"></video>
   </section>
 
-  <section id="try" class="section wide">
-    <div class="section-head">
-      <h2>Try it</h2>
-      <p>Open a codebase, pick the papers, ask. The same engine as Claude Code runs on our server with read-only tools.</p>
+  <section id="try">
+    <div class="section section-head-only">
+      <div class="section-head">
+        <h2>Try it</h2>
+        <p>Open a codebase, pick the papers, ask. The same engine as Claude Code runs on our server with read-only tools.</p>
+      </div>
     </div>
 
+    <div class="ide-stage" id="ide-stage">
+    <div class="ide-sticky">
     <div class="ide" id="ide" data-state="idle">
       <div class="ide-title">
         <div class="lights"><span></span><span></span><span></span></div>
@@ -149,6 +155,8 @@
         <div class="panel-body mono" id="panel-output" hidden></div>
       </div>
     </div>
+    </div>
+    </div>
   </section>
 
   <section id="quickstart" class="section">
@@ -161,13 +169,16 @@
         <h3>Claude Code</h3>
         <pre><code>/plugin marketplace add lucabarattini/a-better-goal-mode
 /plugin install a-better-goal-mode</code></pre>
+      </div>
+      <div class="card">
+        <h3>Any agent (skills.sh)</h3>
         <pre><code>npx skills add lucabarattini/a-better-goal-mode</code></pre>
       </div>
       <div class="card">
-        <h3>Codex</h3>
-        <pre><code>mkdir -p .agents/skills
-ln -s ~/code/a-better-goal-mode/.claude/skills/a-better-goal-mode .agents/skills/
-codex --enable default_mode_request_user_input</code></pre>
+        <h3>Clone and link</h3>
+        <pre><code>git clone https://github.com/lucabarattini/a-better-goal-mode ~/code/a-better-goal-mode
+ln -s ~/code/a-better-goal-mode/skills/a-better-goal-mode ~/.claude/skills/</code></pre>
+        <p class="hint">For Codex, link it into your repo instead: <code>.agents/skills/</code>, then run <code>codex --enable default_mode_request_user_input</code>.</p>
       </div>
       <div class="card">
         <h3>Live over MCP</h3>
@@ -175,7 +186,7 @@ codex --enable default_mode_request_user_input</code></pre>
       </div>
       <div class="card">
         <h3>Keys</h3>
-        <pre><code>python3 .claude/skills/a-better-goal-mode/main.py setup</code></pre>
+        <pre><code>python3 skills/a-better-goal-mode/main.py setup</code></pre>
         <p class="hint">Run it in your own terminal. Keys go to a 600 file, never into the chat.</p>
       </div>
     </div>
@@ -191,9 +202,6 @@ codex --enable default_mode_request_user_input</code></pre>
 
   <footer class="section footer">
     <p><a href="https://github.com/lucabarattini/a-better-goal-mode">GitHub</a></p>
-    <p>Prompt injection: paper and repo text is treated as data. Phrases aimed at an AI are flagged at conversion and never followed.</p>
-    <p>Privacy: uploaded files stay in a private cache, keyed by their hash, for 30 days. The site never shows full papers.</p>
-    <p>PDF conversion by Marker, hosted by Datalab. UI patterns adapted from 21st.dev components by jahed and aashirzayd.</p>
   </footer>
 
   <dialog id="clone-dialog">

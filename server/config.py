@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = Path(os.environ.get("ABGM_SKILL_DIR", REPO_ROOT / ".claude" / "skills" / "a-better-goal-mode"))
+SKILL_DIR = Path(os.environ.get("ABGM_SKILL_DIR", REPO_ROOT / "skills" / "a-better-goal-mode"))
 
 sys.dont_write_bytecode = True
 SKILL_SPEC = importlib.util.spec_from_file_location("abgm_skill", SKILL_DIR / "main.py")

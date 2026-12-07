@@ -20,7 +20,6 @@ dev = [
     "pytest",
     "ruff",
     "pypdf",
-    "pyyaml",
     "httpx",
 ]
 
@@ -33,10 +32,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["scripts", "server"]
+packages = ["server"]
 
 [tool.hatch.build]
-dev-mode-dirs = [".", ".claude/skills/a-better-goal-mode"]
+dev-mode-dirs = [".", "skills/a-better-goal-mode"]
 
 [tool.ruff]
 line-length = 120
@@ -51,8 +50,8 @@ ignore = ["E203"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test.py"]
-pythonpath = [".", ".claude/skills/a-better-goal-mode"]
+pythonpath = [".", "skills/a-better-goal-mode"]
 addopts = "-p no:cacheprovider"
 
 [tool.ruff.lint.isort]
-known-first-party = ["main", "server", "scripts"]
+known-first-party = ["main", "server"]

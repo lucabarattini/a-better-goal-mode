@@ -7,6 +7,5 @@
   "repository": "https://github.com/lucabarattini/a-better-goal-mode",
   "license": "MIT",
   "keywords": ["research", "papers", "citations", "critic", "rna-seq"],
-  "skills": ["./.claude/skills/"],
   "network": { "hosts": ["www.datalab.to", "bedrock-runtime.us-east-1.amazonaws.com", "api.moonshot.ai", "api.deepseek.com"] }
 }
