@@ -1158,7 +1158,6 @@ function bindControls() {
     $("toggle-panel").setAttribute("aria-pressed", String(!hidden));
   };
   document.querySelectorAll(".panel-tab").forEach((tab) => (tab.onclick = () => showPanel(tab.dataset.panel)));
-  $("mcp-command").textContent = `claude mcp add --transport http a-better-goal-mode ${location.origin}/mcp --header "Authorization: Bearer <token>"`;
 }
 
 // ----- Pill navigation: a cursor slides under the hovered or focused link -----
@@ -1321,7 +1320,7 @@ function startWaveMesh(host, canvas) {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     focal = Math.max(width, height * 1.2) * 0.55;
-    horizon = height * 0.42;
+    horizon = Math.max(height * 0.18, height * 0.42 - 190);
     cols = Math.round(Math.min(150, Math.max(56, width / 9)));
     rows = Math.round(Math.min(90, Math.max(48, height / 9.5)));
   };
@@ -1449,6 +1448,27 @@ function startWaveMesh(host, canvas) {
   );
 }
 
+// ----- A Copy button on every install command -----
+function bindCopyButtons() {
+  document.querySelectorAll(".install pre").forEach((pre) => {
+    const wrap = el("div", "code-wrap");
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+    const button = el("button", "copy-btn", "Copy");
+    button.type = "button";
+    button.onclick = async () => {
+      await navigator.clipboard.writeText(pre.textContent.trim());
+      button.textContent = "Copied";
+      button.classList.add("done");
+      setTimeout(() => {
+        button.textContent = "Copy";
+        button.classList.remove("done");
+      }, 1500);
+    };
+    wrap.append(button);
+  });
+}
+
 // ----- Star count on the GitHub buttons, from the public GitHub API; hidden if it fails -----
 async function loadStars() {
   const slots = document.querySelectorAll("[data-stars]");
@@ -1466,6 +1486,7 @@ async function loadStars() {
 bindControls();
 startWaveMesh($("top"), $("hero-canvas"));
 loadStars();
+bindCopyButtons();
 bindNavPill();
 bindFloatingNav();
 bindScrollStage();

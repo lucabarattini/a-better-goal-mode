@@ -363,3 +363,17 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   excluded from the sliding cursor and from the pill link styles). It hides while scrolling down,
   comes back when scrolling up or near the top, and stays hidden while the IDE is full screen.
   Sections have scroll-margin-top so anchors land below the pill.
+- 2026-12-07: hero copy from the owner ("a-better-goal-mode", one-line description, Try it + Star on GitHub,
+  "Developed with [heart] from Luca Barattini" linking to the owner's GitHub). Title in the system
+  display face (SF Pro on Apple, Inter fallback), bold, tight tracking. Wave field moved up about 5 cm
+  (horizon = max(18% of height, 42% minus 190 px)).
+- Install section placed right after the hero, only Claude Code, Codex, Antigravity, OpenClaw, plus the
+  keys step (curl /skill/main.py then setup). Verified: Codex 0.172 reads .claude-plugin/marketplace.json
+  and plugin.json (binary strings) and takes PLUGIN@MARKETPLACE; marketplace renamed to `lucabarattini`
+  so the id is a-better-goal-mode@lucabarattini (claude plugin validate passes). Antigravity and
+  OpenClaw via `npx skills add ... -a antigravity|openclaw` (vercel-labs/skills docs/agents.md);
+  OpenClaw's own `skills install git:` expects SKILL.md at the repo root, so it is not used. Repo is
+  public. The subtitle "One repo, four agents. Bring your own keys." adapts the owner's draft (two agents).
+  Copy buttons on every install command. Live MCP card removed from the site.
+- Bug fixed: bindControls referenced the removed #mcp-command and stopped every later init (wave,
+  stars, copy buttons). Check with Playwright pageerror after removing page elements.

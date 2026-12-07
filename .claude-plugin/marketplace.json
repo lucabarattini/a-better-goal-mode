@@ -1,7 +1,10 @@
 {
-  "name": "a-better-goal-mode",
+  "name": "lucabarattini",
   "description": "The a-better-goal-mode skill for research questions over a set of papers",
-  "owner": { "name": "Luca Barattini", "url": "https://github.com/lucabarattini" },
+  "owner": {
+    "name": "Luca Barattini",
+    "url": "https://github.com/lucabarattini"
+  },
   "plugins": [
     {
       "name": "a-better-goal-mode",
