@@ -574,3 +574,15 @@ def test_critic_bedrock_converse(project, fake_server, monkeypatch, capsys):
     assert body["system"][0]["text"] == skill.CRITIC_SYSTEM_PROMPT
     assert body["messages"][0]["role"] == "user"
     assert "CRITIC: 0 BLOCK, 0 REVISE, 1 NOTE" in capsys.readouterr().out
+
+
+# ----- The demo web-socket answers on /web-socket with a ready event -----
+def test_web_socket_route(tmp_path, monkeypatch):
+    from starlette.testclient import TestClient
+
+    from server.app import starlette_app
+
+    monkeypatch.setenv("ABGM_CACHE_DIR", str(tmp_path))
+    with TestClient(starlette_app) as client, client.websocket_connect("/web-socket") as socket:
+        assert socket.receive_json()["type"] == "ready"
+        assert socket.receive_json()["type"] == "tree"

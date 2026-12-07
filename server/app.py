@@ -628,7 +628,7 @@ def get_client_ip(websocket):
     return forwarded.split(",")[0].strip() or (websocket.client.host if websocket.client else "unknown")
 
 
-# ----- WS /ws: one live demo session per socket and at most one per IP -----
+# ----- web-socket /web-socket: one live demo session per socket and at most one per IP -----
 async def serve_demo_socket(websocket: WebSocket):
     await websocket.accept()
     ip = get_client_ip(websocket)
@@ -749,7 +749,7 @@ starlette_app = Starlette(
         Route("/api/results", serve_results),
         Route("/convert", serve_convert, methods=["POST"]),
         Route("/critic", serve_critic, methods=["POST"]),
-        WebSocketRoute("/ws", serve_demo_socket),
+        WebSocketRoute("/web-socket", serve_demo_socket),
         Mount("/static", StaticFiles(directory=WEB_DIR)),
         Mount("/mcp", mcp_app),
     ],

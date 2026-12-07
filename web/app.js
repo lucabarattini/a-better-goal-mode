@@ -67,7 +67,7 @@ const $ = (id) => document.getElementById(id);
 function connect() {
   const token = new URLSearchParams(location.search).get("token") || "";
   const scheme = location.protocol === "https:" ? "wss" : "ws";
-  const socket = new WebSocket(`${scheme}://${location.host}/ws?token=${encodeURIComponent(token)}`);
+  const socket = new WebSocket(`${scheme}://${location.host}/web-socket?token=${encodeURIComponent(token)}`);
   socket.binaryType = "arraybuffer";
 
   socket.onopen = () => setStatus("Connected");

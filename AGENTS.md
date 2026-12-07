@@ -91,7 +91,7 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
 - .claude/skills/a-better-goal-mode/  SKILL.md, main.py
 - .agents/skills/a-better-goal-mode   symlink for Codex
 - .claude-plugin/  marketplace.json, plugin.json
-- server/  app.py (entry, site, /health, /ws demo agent), mcp_setup.py (/mcp), convert_to_md.py
+- server/  app.py (entry, site, /health, /web-socket demo agent), mcp_setup.py (/mcp), convert_to_md.py
   (/convert + GCS cache), critic.py (/critic). Python modules use underscores.
 - scripts/  helpers shared by server, demo and eval
 - web/     static site (index.html, app.js, style.css, media/)
@@ -320,3 +320,5 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   run out. The owner linked the project to another billing account and the site came back at once
   (/health ok, revision with the redesign). Billing details stay out of this public repo.
 - This project's own GCP cost is small (models are billed on AWS); keep a budget alert on it.
+- 2026-12-07: the demo socket route is now /web-socket (was /ws), owner request to use full names.
+  ws:// and wss:// URL schemes and uvicorn's ws_max_size keep their names. plan.md is untouched.
