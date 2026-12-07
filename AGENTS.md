@@ -409,3 +409,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   Antigravity and OpenClaw tabs include the keys line; the separate keys card is gone. Install is at
   least one screen tall and vertically centered so reading it never triggers the IDE snap (it did:
   at 574 px the IDE top sat above the snap threshold). Hero canvas fades out at the bottom.
+- 2026-12-07: owner's Codex install worked (marketplace and plugin added) but pasting the three lines
+  together made `codex --enable ...` start the interactive TUI with pasted input still buffered:
+  "timed out discarding buffered terminal input". The Codex tab now copies only the two install lines;
+  starting Codex is a separate note ("in your project, on its own line").
+- Tab logos: Claude Code, Antigravity and OpenClaw images supplied by the owner, white background made
+  transparent, cropped, 128 px PNG in web/media/logos/. Codex keeps the generic icon (no logo supplied).
