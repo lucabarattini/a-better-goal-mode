@@ -314,3 +314,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - The auto-mode classifier blocks the agent from starting a local server; visual QA was done on a
   scratch copy of the page that replays canned events (not in the repo). A real end-to-end run with
   the model is still to be done by the owner (local `uv run abgm-server` or the deployed site).
+
+## 2026-12-07 Billing incident
+- The site returned HTTP 500 "billing is disabled for this project": the course credit account had
+  run out. The owner linked the project to another billing account and the site came back at once
+  (/health ok, revision with the redesign). Billing details stay out of this public repo.
+- This project's own GCP cost is small (models are billed on AWS); keep a budget alert on it.
