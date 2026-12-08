@@ -535,3 +535,8 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   tries a tutorial case locally. Dead code left in web/app.js from the removed Explorer (openFolder,
   cloneRepo, confirmProject, choosePdfs, filesFromInput, parseGitignore and the upload dialogs) is still to
   be cleaned.
+- 2026-12-08 (owner): the builder now strips the dropped media from code as well as prose (whole lines in
+  code cells and .py files, sentences in markdown) and reports any file that stops parsing; none did. The
+  Explorer leftovers are gone from web/app.js (parseGitignore, isIgnored, walkDirectory, filesFromInput,
+  filterProject, confirmProject, uploadProject, openFolder, cloneRepo, sha256, estimatePages, choosePdfs,
+  showConvertDialog) together with the papers_status handler and the clone, convert and upload dialogs.

@@ -108,7 +108,13 @@ def clean_markdown_text(text):
     return " ".join(kept).strip()
 
 
-# ----- Rewrite every notebook so its markdown never mentions the dropped media -----
+# ----- Drop the code lines that name a medium outside the cohort -----
+def clean_code_text(text):
+    kept = [line for line in text.splitlines() if not EXCLUDED_MEDIA.search(line)]
+    return "\n".join(kept)
+
+
+# ----- Rewrite every notebook so no cell mentions the dropped media -----
 def clean_notebooks(root):
     changed = 0
     for path in sorted(root.rglob("*.ipynb")):
@@ -116,12 +122,11 @@ def clean_notebooks(root):
         touched = False
 
         for cell in notebook.get("cells", []):
-            if cell.get("cell_type") != "markdown":
-                continue
             text = "".join(cell.get("source", []))
             if not EXCLUDED_MEDIA.search(text):
                 continue
-            cell["source"] = [clean_markdown_text(text)]
+            clean = clean_markdown_text(text) if cell.get("cell_type") == "markdown" else clean_code_text(text)
+            cell["source"] = [clean]
             touched = True
 
         if touched:
@@ -129,6 +134,24 @@ def clean_notebooks(root):
             changed += 1
 
     return changed
+
+
+# ----- Rewrite every Python file the same way and report the ones that stop parsing -----
+def clean_python(root):
+    broken = []
+    for path in sorted(root.rglob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if not EXCLUDED_MEDIA.search(text):
+            continue
+
+        clean = clean_code_text(text) + "\n"
+        path.write_text(clean, encoding="utf-8")
+        try:
+            compile(clean, str(path), "exec")
+        except SyntaxError:
+            broken.append(path.relative_to(root).as_posix())
+
+    return broken
 
 
 # ----- Report the files where the dropped media still appear, for the owner to check -----
@@ -171,6 +194,7 @@ def run_build_command(args):
             missing = restore_files(root, case["restore"], full)
             drop_files(root, case["drop"])
             cleaned = clean_notebooks(root)
+            broken = clean_python(root)
             remaining = list_remaining_media(root)
             files = sum(1 for path in root.rglob("*") if path.is_file())
             size = write_tarball(root, BUILD_DIR / f"{name}.tar.gz")
@@ -178,6 +202,8 @@ def run_build_command(args):
         print(f"{name}: {files} files, {size / 1024:.0f} KB, {cleaned} notebooks cleaned")
         for relative in missing:
             print(f"    MISSING from --full: {relative}")
+        for relative in broken:
+            print(f"    no longer parses after the cleanup: {relative}")
         for hit in remaining:
             print(f"    still mentions a dropped medium: {hit}")
 

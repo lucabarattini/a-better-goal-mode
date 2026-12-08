@@ -98,7 +98,6 @@ function handleEvent(event) {
     tool: () => addTool(event),
     tool_result: () => finishTool(event),
     question: () => renderQuestions(event),
-    papers_status: () => showConvertDialog(event),
     paper: () => renderPaper(event),
     citations: () => renderCitations(event.result),
     critique: () => renderCritique(event.items),
@@ -777,143 +776,6 @@ function markStep(step, chip, text) {
   node.classList.add("set");
 }
 
-// ----- Turn .gitignore lines into path tests (common patterns: *, **, dir/, /anchored) -----
-function parseGitignore(text) {
-  const rules = [];
-
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const negate = line.startsWith("!");
-    let pattern = negate ? line.slice(1) : line;
-    const dirOnly = pattern.endsWith("/");
-    pattern = pattern.replace(/\/$/, "");
-    const anchored = pattern.startsWith("/") || pattern.includes("/");
-    pattern = pattern.replace(/^\//, "");
-    const body = pattern
-      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-      .replace(/\*\*\//g, "(.*/)?")
-      .replace(/\*\*/g, ".*")
-      .replace(/\*/g, "[^/]*")
-      .replace(/\?/g, "[^/]");
-    rules.push({ regex: new RegExp((anchored ? "^" : "(^|/)") + body + (dirOnly ? "/" : "(/|$)")), negate });
-  }
-  return rules;
-}
-
-// ----- True when a path is ignored by the parsed .gitignore rules -----
-function isIgnored(path, rules) {
-  let ignored = false;
-
-  for (const rule of rules) {
-    if (rule.regex.test(path)) ignored = !rule.negate;
-  }
-  return ignored;
-}
-
-// ----- Walk a folder handle from showDirectoryPicker into a flat list of files -----
-async function walkDirectory(handle, prefix = "") {
-  const files = [];
-
-  for await (const entry of handle.values()) {
-    const path = prefix + entry.name;
-    if (EXCLUDED_PATH.test(path)) continue;
-    if (entry.kind === "directory") files.push(...(await walkDirectory(entry, `${path}/`)));
-    else files.push({ path, file: await entry.getFile() });
-  }
-  return files;
-}
-
-// ----- Files picked with the webkitdirectory fallback, top folder name removed -----
-function filesFromInput(fileList) {
-  return [...fileList].map((file) => ({ path: file.webkitRelativePath.split("/").slice(1).join("/"), file }));
-}
-
-// ----- Apply exclusions, .gitignore, size and type limits; say why the rest is not sent -----
-async function filterProject(files) {
-  const gitignore = files.find((item) => item.path === ".gitignore");
-  const rules = gitignore ? parseGitignore(await gitignore.file.text()) : [];
-  const keep = [];
-  const skipped = { excluded: 0, gitignore: 0, binary: 0, large: 0, limit: 0 };
-  let total = 0;
-
-  for (const item of files) {
-    if (EXCLUDED_PATH.test(item.path)) skipped.excluded += 1;
-    else if (isIgnored(item.path, rules)) skipped.gitignore += 1;
-    else if (BINARY_SUFFIX.test(item.path)) skipped.binary += 1;
-    else if (item.file.size > MAX_FILE_BYTES) skipped.large += 1;
-    else if (keep.length >= MAX_PROJECT_FILES || total + item.file.size > MAX_PROJECT_BYTES) skipped.limit += 1;
-    else {
-      keep.push(item);
-      total += item.file.size;
-    }
-  }
-  return { keep, skipped, total };
-}
-
-// ----- Show what will be uploaded and ask for confirmation -----
-async function confirmProject(files, name) {
-  const { keep, skipped, total } = await filterProject(files);
-  const summary = $("upload-summary");
-  const head = el(
-    "p",
-    "",
-    `${keep.length} files, ${(total / 1e6).toFixed(1)} MB will be sent. Not sent: ${skipped.excluded} secrets or tool folders (.git, node_modules, .env), ${skipped.gitignore} in .gitignore, ${skipped.binary} binary, ${skipped.large} over 2 MB, ${skipped.limit} over the 50 MB or 3000 files limit.`,
-  );
-  const list = el("ul");
-  keep.slice(0, 300).forEach((item) => list.append(el("li", "", item.path)));
-  summary.replaceChildren(head, list);
-
-  const dialog = $("upload-dialog");
-  dialog.returnValue = "";
-  dialog.showModal();
-  await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
-  if (dialog.returnValue === "send") await uploadProject(keep, name);
-}
-
-// ----- Send every kept file on the socket: one JSON header, then its bytes -----
-async function uploadProject(files, name) {
-  sendJson({ type: "codebase", mode: "upload" });
-  logOutput(`Uploading ${files.length} files`);
-
-  for (const item of files) {
-    const data = await item.file.arrayBuffer();
-    if (new Uint8Array(data.slice(0, 8192)).includes(0)) continue;
-    sendJson({ type: "file", path: item.path });
-    state.socket.send(data);
-  }
-  sendJson({ type: "codebase_done" });
-  state.codebase = name;
-  $("ide-project").textContent = name;
-  markStep("step-codebase", "chip-codebase", `codebase: ${name}`);
-}
-
-// ----- "Open folder...": native picker where available, folder input otherwise -----
-async function openFolder() {
-  if (!window.showDirectoryPicker) {
-    $("folder-input").click();
-    return;
-  }
-
-  try {
-    const handle = await window.showDirectoryPicker();
-    await confirmProject(await walkDirectory(handle), handle.name);
-  } catch (error) {
-    if (error.name !== "AbortError") addError(String(error));
-  }
-}
-
-// ----- Clone a public GitHub repository into the session -----
-function cloneRepo(url) {
-  const clean = url.trim();
-  if (!clean) return;
-
-  sendJson({ type: "codebase", mode: "github", url: clean });
-  state.codebase = clean.replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "");
-  $("ide-project").textContent = state.codebase;
-  markStep("step-codebase", "chip-codebase", `codebase: ${state.codebase}`);
-}
-
 // ----- Use the demo corpus from the cache -----
 function useDemoPapers() {
   sendJson({ type: "papers", mode: "demo" });
@@ -921,54 +783,6 @@ function useDemoPapers() {
   state.openDirs.add(".research/ingested-papers");
   markStep("step-papers", "chip-papers", "papers: 21 demo");
   logOutput("Using the 21 demo papers from the cache");
-}
-
-// ----- SHA-256 of a file in the browser (WebCrypto) -----
-async function sha256(buffer) {
-  const digest = await crypto.subtle.digest("SHA-256", buffer);
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-// ----- Rough page count of a PDF, for the time estimate only -----
-function estimatePages(buffer) {
-  const matches = new TextDecoder("latin1").decode(buffer).match(/\/Type\s*\/Page[^s]/g);
-  return matches ? matches.length : 12;
-}
-
-// ----- Hash the chosen PDFs and ask the server which ones are already cached -----
-async function choosePdfs(fileList) {
-  const pdfs = [...fileList].filter((file) => file.name.toLowerCase().endsWith(".pdf"));
-  if (pdfs.length > MAX_PDFS) addError(`Only the first ${MAX_PDFS} PDFs are used.`);
-  state.pendingPdfs = [];
-
-  for (const file of pdfs.slice(0, MAX_PDFS)) {
-    if (file.size > MAX_PDF_BYTES) {
-      renderPaper({ name: file.name, state: "rejected", error: "over 20 MB" });
-      continue;
-    }
-    const buffer = await file.arrayBuffer();
-    state.pendingPdfs.push({ name: file.name, buffer, sha256: await sha256(buffer), pages: estimatePages(buffer) });
-  }
-  if (!state.pendingPdfs.length) return;
-  sendJson({ type: "papers", mode: "upload", files: state.pendingPdfs.map(({ name, sha256, pages }) => ({ name, sha256, pages })) });
-}
-
-// ----- The popup before converting: cached files are instant, the rest takes minutes -----
-async function showConvertDialog(event) {
-  $("convert-text").textContent = `Converting PDFs to Markdown is slow (about ${event.minutes} min for ${event.missing.length} files). ${event.cached.length} of your files are already in the cache and are instant.`;
-  const dialog = $("convert-dialog");
-  dialog.returnValue = "";
-  dialog.showModal();
-  await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
-
-  for (const pdf of state.pendingPdfs) {
-    sendJson({ type: "paper_upload", name: pdf.name });
-    state.socket.send(pdf.buffer);
-  }
-  sendJson({ type: "papers_go", rerun: dialog.returnValue === "rerun" });
-  state.papers = `${state.pendingPdfs.length} PDFs`;
-  markStep("step-papers", "chip-papers", `papers: ${state.pendingPdfs.length} PDFs`);
-  state.pendingPdfs = [];
 }
 
 // ----- Start a run: user bubble, working indicator, question to the server -----
