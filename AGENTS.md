@@ -546,3 +546,11 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   serves paper text or PDFs, only our summaries. Welcome lede removed; the two cases are labelled
   "Question #1" and "Question #2" with a 16 px title and a 14 px question; the paper-only column keeps the
   three questions the owner chose (K-12 transfer, false positives in genome scans, sigma-factor coverage).
+- 2026-12-08: the thinking body was still empty online after 0.4.5, so the cause is upstream: the
+  thinking_delta events carry no text in this setup. forward_message now reads thinking or text, sends
+  nothing when both are empty, and reports once per session which keys the delta had ("thinking stream
+  carries no text (keys: ...)") or that the finished ThinkingBlock had none. The browser ignores empty
+  deltas and marks a thought block with no text as .empty, so it renders as a plain "Thought for Ns" line
+  with no chevron instead of an expander that opens on nothing. tests/test.py gains
+  test_thinking_reaches_the_browser: a thinking_delta with text reaches the browser, an empty one does not
+  and the complete ThinkingBlock is sent instead, with the warning. 52 tests.

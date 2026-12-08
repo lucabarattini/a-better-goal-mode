@@ -99,6 +99,7 @@ class DemoSession:
         self.last_critique = None
         self.answer_text = []
         self.streamed_thinking = False
+        self.reported_empty_thinking = False
         self.cost = 0.0
 
         for folder in ("project", "papers", ".research/ingested-papers", ".claude/skills/a-better-goal-mode"):
@@ -493,9 +494,14 @@ class DemoSession:
                 self.answer_text.append(delta.get("text", ""))
                 await self.send({"type": "text", "delta": delta.get("text", "")})
             elif delta.get("type") == "thinking_delta":
-                text = delta.get("thinking", "")
+                text = delta.get("thinking") or delta.get("text") or ""
                 self.streamed_thinking = self.streamed_thinking or bool(text)
-                await self.send({"type": "thinking", "delta": text})
+                if text:
+                    await self.send({"type": "thinking", "delta": text})
+                elif not self.reported_empty_thinking:
+                    self.reported_empty_thinking = True
+                    keys = ", ".join(sorted(delta)) or "none"
+                    await self.send({"type": "status", "text": f"thinking stream carries no text (keys: {keys})"})
             return
 
         if isinstance(message, AssistantMessage):
@@ -503,6 +509,9 @@ class DemoSession:
                 if isinstance(block, ThinkingBlock):
                     if not self.streamed_thinking and block.thinking:
                         await self.send({"type": "thinking", "delta": block.thinking})
+                    elif not self.streamed_thinking and not self.reported_empty_thinking:
+                        self.reported_empty_thinking = True
+                        await self.send({"type": "status", "text": "the model returned no readable thinking text"})
                     self.streamed_thinking = False
                 if isinstance(block, ToolUseBlock):
                     await self.send(

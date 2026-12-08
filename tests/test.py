@@ -482,6 +482,42 @@ def demo_session():
     session.cleanup()
 
 
+# ----- Thinking reaches the browser from the stream, or from the finished block when the stream is empty -----
+def test_thinking_reaches_the_browser(demo_session):
+    import asyncio
+
+    from claude_agent_sdk import AssistantMessage, StreamEvent
+    from claude_agent_sdk.types import ThinkingBlock
+
+    def stream(delta):
+        return StreamEvent(
+            uuid="u", session_id="s", event={"type": "content_block_delta", "delta": delta}, parent_tool_use_id=None
+        )
+
+    def assistant(text):
+        return AssistantMessage(content=[ThinkingBlock(thinking=text, signature="x")], model="opus")
+
+    async def run():
+        await demo_session.forward_message(stream({"type": "thinking_delta", "thinking": "weighing DESeq2"}))
+        await demo_session.forward_message(assistant("weighing DESeq2 against edgeR"))
+        streamed = [event for event in demo_session.sent if event["type"] == "thinking"]
+
+        demo_session.sent.clear()
+        demo_session.streamed_thinking = False
+        await demo_session.forward_message(stream({"type": "thinking_delta", "thinking": ""}))
+        await demo_session.forward_message(assistant("the whole thought, recovered"))
+        recovered = [event for event in demo_session.sent if event["type"] == "thinking"]
+        warned = [event for event in demo_session.sent if event["type"] == "status"]
+
+        return streamed, recovered, warned
+
+    streamed, recovered, warned = asyncio.run(run())
+
+    assert [event["delta"] for event in streamed] == ["weighing DESeq2"]
+    assert [event["delta"] for event in recovered] == ["the whole thought, recovered"]
+    assert warned and "thinking stream carries no text" in warned[0]["text"]
+
+
 # ----- Sandbox probes: everything outside the policy is denied -----
 def test_demo_tool_policy(demo_session):
     import asyncio

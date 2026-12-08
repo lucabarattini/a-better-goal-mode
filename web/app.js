@@ -197,6 +197,7 @@ function keepWorkingLast() {
 
 // ----- Stream thinking into a collapsible "Thought process" block -----
 function appendThought(delta) {
+  if (!delta) return;
   if (!state.thought) {
     closeGroup();
     const block = el("div", "thought group open");
@@ -223,6 +224,7 @@ function closeThought() {
   state.thought.label.textContent = `Thought for ${seconds}s`;
   state.thought.label.classList.remove("live");
   state.thought.block.classList.remove("open");
+  if (!state.thought.body.textContent) state.thought.block.classList.add("empty");
   state.thought = null;
 }
 

@@ -271,6 +271,8 @@ input[type="url"] { min-width: 260px; font-size: 13px; }
 .sub-activity { margin: -6px 0 4px 56px; color: var(--tx3); font-size: 12px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .thought { margin: 4px 0 10px; }
+.thought.empty .group-head { pointer-events: none; }
+.thought.empty .group-head svg { visibility: hidden; }
 .thought .group-head .label.live { background: linear-gradient(90deg, var(--tx3) 0%, var(--tx) 50%, var(--tx3) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
 .thought-body { margin: 2px 0 6px 13px; padding: 2px 0 20px 14px; border-left: 1px solid var(--rail); color: var(--tx3); font-size: 12.5px; white-space: pre-wrap; max-height: 184px; overflow: auto; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
 
