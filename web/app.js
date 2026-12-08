@@ -1171,11 +1171,10 @@ function bindNavPill() {
     cursor.style.width = `${item.offsetWidth}px`;
     cursor.style.opacity = "1";
   };
-  pill.querySelectorAll("a:not(.star-btn)").forEach((link) => {
+  pill.querySelectorAll("a").forEach((link) => {
     link.addEventListener("mouseenter", () => moveTo(link));
     link.addEventListener("focus", () => moveTo(link));
   });
-  pill.querySelector(".star-btn").addEventListener("mouseenter", () => (cursor.style.opacity = "0"));
   pill.addEventListener("mouseleave", () => (cursor.style.opacity = "0"));
   pill.addEventListener("focusout", (event) => {
     if (!pill.contains(event.relatedTarget)) cursor.style.opacity = "0";

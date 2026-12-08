@@ -460,3 +460,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   verified findings, seconds), final (the exact clean text shown to the user). The full agent transcript
   (subagents, tool calls) is already in Codex's ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl and Claude
   Code's ~/.claude/projects/<project>/<session>.jsonl. Plugin version 0.4.0.
+- 2026-12-08 (owner): Star on GitHub removed from the floating pill nav (the big hero button stays); hero title is now "A Better Goal Mode". bindNavPill no longer references .star-btn.
