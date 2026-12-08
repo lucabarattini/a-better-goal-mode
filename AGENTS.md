@@ -513,3 +513,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   agent runs the page cannot leave full screen (wheel and Escape are ignored) and body scrolling is locked.
   Not done: scaling the IDE down as the answer grows (owner idea; a zoom would blur the text, the taller
   panel and the locked full screen cover the need). Version 0.4.5.
+- 2026-12-08 (owner): the full-screen lock while the agent runs was removed right after being added ("e odiosa"): wheel and Escape leave the IDE again at any time. The whole snap behaviour is to be redesigned later.
