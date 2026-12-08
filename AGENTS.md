@@ -433,3 +433,11 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   CREDENTIALS_PATH as a default argument at import, so monkeypatching it had no effect) and made a real
   Bedrock call. Fixed: the path is resolved at call time. Also: never chain `pytest | tail` before a
   commit; check pytest's own exit code. Agents must not read ~/.config/a-better-goal-mode/credentials.
+- 2026-12-08: first real run on nissle-scout in Codex (19 papers, about 18 minutes, RESULT: PASS 11/11,
+  Kimi critique 0 BLOCK 1 REVISE). Owner feedback: the answer was long and dispersive. SKILL.md step 4
+  now has a fixed short shape ("In short", "Do this" with at most 7 imperative steps, "Watch out" with at
+  most 3 bullets, about 300 words outside quotes, one quote per step, only the asked question). Step 7
+  shows a one-line citation result and one line per BLOCK/REVISE. Step 2 skips reading when coverage is
+  already COMPLETE, so a rerun reuses .research/ (conversion was already skipped by sha256). Notes
+  template heading is now question-independent ("Reusable methods, tools and data") so notes can be
+  reused for other questions. Plugin version 0.3.0.

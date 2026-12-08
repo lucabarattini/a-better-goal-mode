@@ -36,7 +36,8 @@ Follow steps 0 to 7 in order. Do not skip a step. Do not answer before step 4.
 
 ## 2 READ
 
-- Run `coverage` (tool or `python3 <MAIN> coverage`). Every paper not marked `READ` must be read now.
+- Run `coverage` (tool or `python3 <MAIN> coverage`). If it already prints `COVERAGE: COMPLETE` (papers read in an earlier run), do not reread anything: go to step 3 and use `.research/notes.md`.
+- Every paper not marked `READ` must be read now.
 - Launch one subagent per unread paper, in parallel. In Codex, ask for the subagents explicitly.
 - Tell each subagent: read the WHOLE file `.research/ingested-papers/<slug>.md`, from the first to the last `<!-- page N -->`, in chunks if needed (Read with offset and limit until the end). Then return one section in the template below. Do not write any file.
 - Only you (the main agent) write `.research/notes.md`, appending one section at a time.
@@ -52,7 +53,7 @@ Pages covered: 1-14
 - Introduction (p.1-2): ...
 ### Method, step by step
 ### Parameters and thresholds
-### What we can reuse for the user's question
+### Reusable methods, tools and data
 ### Limitations
 ```
 
@@ -66,12 +67,27 @@ Pages covered: 1-14
 
 ## 4 ANSWER
 
-- Answer in the user's language, organised by decision point. Tags stay in English.
+Answer only the question that was asked: no steps before or after it unless the user asked for them. Be short and direct. Use this shape:
+
+```
+**In short:** <one or two sentences: what to do>
+
+**Do this:**
+1. <one action, in the imperative: tool, parameter, input file> <tag>
+2. ...
+
+**Watch out:** <at most 3 bullets, only real risks for this user's data>
+```
+
+- At most 7 steps. Each step is at most 2 sentences and names something concrete the user can run or decide.
+- At most one `[PAPER]` quote per step: the strongest one. No background, no literature review, no list of alternatives the user did not ask for.
+- About 300 words outside the quotes. If more is really needed, say what you left out in one line at the end.
+- Answer in the user's language. Tags stay in English.
 - Tag every claim:
   - `[PAPER <slug> p.<n> "<exact quote>"]` or `[PAPER <slug> p.<n>-<m> "<exact quote>"]` for a quote spanning pages;
   - `[REASONING]` for your own inference;
   - `[HYPOTHESIS]` for something nobody has shown.
-- Quotes are copied character by character from the ingested file, at least 8 words, from the page in the nearest `<!-- page N -->` comment above the text.
+- Quotes are copied character by character from the ingested file, at least 8 words (pick the shortest one that carries the point), from the page in the nearest `<!-- page N -->` comment above the text.
 - Never cite from memory or from the web.
 
 ## 5 VERIFY
@@ -92,8 +108,8 @@ Pages covered: 1-14
 
 Show, in this order:
 1. the final tagged answer;
-2. the last `check_citation` table and `RESULT: PASS`;
-3. how you handled each BLOCK and REVISE.
+2. one line: `Citations: RESULT: PASS (<n>/<n>)`, and the table only for lines that needed a fix;
+3. one line per BLOCK or REVISE: what you changed.
 
 ## Rules
 
