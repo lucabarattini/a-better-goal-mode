@@ -917,104 +917,6 @@ function run(question) {
   keepWorkingLast();
 }
 
-// ----- One small bar chart per metric: conditions on the axis, one series, hover tooltip -----
-function drawChart(metric, conditions, values) {
-  const width = 320;
-  const height = 200;
-  const pad = { top: 24, right: 8, bottom: 28, left: 8 };
-  const data = conditions.map((condition) => ({ condition, value: values[condition.id]?.[metric.id] }));
-  const max = Math.max(...data.map((item) => item.value ?? 0), metric.unit === "%" ? 1 : 0) || 1;
-  const band = (width - pad.left - pad.right) / data.length;
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", metric.label);
-
-  const axis = document.createElementNS(SVG_NS, "line");
-  axis.setAttribute("class", "axis");
-  axis.setAttribute("x1", pad.left);
-  axis.setAttribute("x2", width - pad.right);
-  axis.setAttribute("y1", height - pad.bottom);
-  axis.setAttribute("y2", height - pad.bottom);
-  svg.append(axis);
-
-  data.forEach((item, index) => {
-    const x = pad.left + index * band + band * 0.2;
-    const barWidth = band * 0.6;
-    const barHeight = item.value == null ? 0 : ((height - pad.top - pad.bottom) * item.value) / max;
-    const y = height - pad.bottom - barHeight;
-    const radius = Math.min(4, barHeight, barWidth / 2);
-    const bar = document.createElementNS(SVG_NS, "path");
-    bar.setAttribute("d", `M${x},${y + barHeight} V${y + radius} Q${x},${y} ${x + radius},${y} H${x + barWidth - radius} Q${x + barWidth},${y} ${x + barWidth},${y + radius} V${y + barHeight} Z`);
-    bar.setAttribute("class", "bar");
-    bar.setAttribute("tabindex", "0");
-    const shown = formatValue(item.value, metric.unit);
-    const label = `${item.condition.id}: ${item.condition.label}`;
-    bar.addEventListener("pointermove", (event) => showTooltip(event, shown, label));
-    bar.addEventListener("focus", (event) => showTooltip(event, shown, label));
-    bar.addEventListener("pointerleave", hideTooltip);
-    bar.addEventListener("blur", hideTooltip);
-
-    const value = document.createElementNS(SVG_NS, "text");
-    value.setAttribute("class", "value");
-    value.setAttribute("x", x + barWidth / 2);
-    value.setAttribute("y", y - 6);
-    value.setAttribute("text-anchor", "middle");
-    value.textContent = shown;
-    const name = document.createElementNS(SVG_NS, "text");
-    name.setAttribute("x", x + barWidth / 2);
-    name.setAttribute("y", height - 10);
-    name.setAttribute("text-anchor", "middle");
-    name.textContent = item.condition.id;
-    svg.append(bar, value, name);
-  });
-
-  const figure = el("div", "chart");
-  figure.append(el("h3", "", metric.label), svg);
-  return figure;
-}
-
-// ----- Format a metric value for labels, tooltip and table -----
-function formatValue(value, unit) {
-  if (value == null) return "n/a";
-  if (unit === "%") return `${Math.round(value * 100)}%`;
-  if (unit === "USD") return `$${value.toFixed(2)}`;
-  if (unit === "s") return `${Math.round(value)} s`;
-  return value.toFixed(2);
-}
-
-// ----- Tooltip: value first, label second -----
-function showTooltip(event, value, label) {
-  const tooltip = $("tooltip");
-  tooltip.replaceChildren(el("strong", "", value), document.createTextNode(label));
-  const box = event.target.getBoundingClientRect();
-  tooltip.style.left = `${Math.min((event.clientX || box.left) + 12, window.innerWidth - 440)}px`;
-  tooltip.style.top = `${(event.clientY || box.top) + 14}px`;
-  tooltip.hidden = false;
-}
-
-// ----- Hide the tooltip -----
-function hideTooltip() {
-  $("tooltip").hidden = true;
-}
-
-// ----- Benchmark section: small multiples plus the same numbers as a table -----
-async function loadResults() {
-  const results = await (await fetch("/api/results")).json();
-  const charts = $("charts");
-  if (!results.metrics || !results.conditions?.length) {
-    charts.textContent = "Results appear here after the eval run.";
-    return;
-  }
-
-  charts.replaceChildren(...results.metrics.map((metric) => drawChart(metric, results.conditions, results.values)));
-  const table = $("results-table");
-  addRow(table, ["Condition", ...results.metrics.map((metric) => metric.label)], "th");
-  for (const condition of results.conditions) {
-    addRow(table, [`${condition.id}: ${condition.label}`, ...results.metrics.map((metric) => formatValue(results.values[condition.id]?.[metric.id], metric.unit))]);
-  }
-}
-
 // ----- Load one tutorial repository with the demo papers and write its question -----
 function startTutorialCase(card) {
   sendJson({ type: "codebase", mode: "tutorial", case: card.dataset.case });
@@ -1119,8 +1021,7 @@ function bindFloatingNav() {
     requestAnimationFrame(() => {
       queued = false;
       const y = window.scrollY;
-      if (y < 80 || y < lastY - 4) nav.classList.remove("away");
-      else if (y > lastY + 4) nav.classList.add("away");
+      nav.classList.toggle("away", y > 80);
       lastY = y;
     });
   }, { passive: true });
@@ -1390,4 +1291,3 @@ bindNavPill();
 bindFloatingNav();
 bindScrollStage();
 connect();
-loadResults();

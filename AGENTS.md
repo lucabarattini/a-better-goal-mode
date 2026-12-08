@@ -582,3 +582,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   (slug, title, pages, sha256); clicking one before the papers are placed reads its cached Opus notes by
   sha256, and after a question is picked the session copy is used instead. test_web_socket_route now
   asserts the 21 entries arrive with title, pages and sha256.
+- 2026-12-08 (owner): the floating pill now hides as soon as the page scrolls past 80 px and comes back only at the top. The Results/benchmark section is gone from the site (no concept of the project is about it), with its nav and footer links and the chart code in app.js and style.css.
