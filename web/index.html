@@ -154,15 +154,18 @@ curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;
       </div>
 
       <div class="ide-panel" id="ide-panel">
+        <div class="panel-grip" id="panel-grip" role="separator" aria-label="Resize the panel"></div>
         <div class="panel-tabs" role="tablist">
           <button type="button" class="panel-tab active" data-panel="citations" role="tab">Citations <span class="count" id="count-citations">0</span></button>
           <button type="button" class="panel-tab" data-panel="critique" role="tab">Critique <span class="count" id="count-critique">0</span></button>
           <button type="button" class="panel-tab" data-panel="output" role="tab">Output</button>
           <button type="button" class="panel-tab" data-panel="paper" role="tab">Paper</button>
+          <button type="button" class="panel-tab" data-panel="log" role="tab">Log <span class="count" id="count-log">0</span></button>
         </div>
         <div class="panel-body" id="panel-citations"><p class="empty">check_citation results appear here.</p></div>
         <div class="panel-body" id="panel-critique" hidden><p class="empty">The cross-model critique appears here.</p></div>
         <div class="panel-body mono" id="panel-output" hidden></div>
+        <div class="panel-body mono" id="panel-log" hidden><p class="empty">The run log appears here.</p></div>
         <div class="panel-body" id="panel-paper" hidden><p class="empty">Click a paper on the left to read our notes on it.</p></div>
       </div>
     </div>

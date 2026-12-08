@@ -101,6 +101,7 @@ function handleEvent(event) {
     paper: () => renderPaper(event),
     paper_list: () => renderPaperList(event.papers),
     paper_view: () => renderPaperView(event),
+    log: () => renderLog(event),
     citations: () => renderCitations(event.result),
     critique: () => renderCritique(event.items),
     done: () => renderDone(event),
@@ -403,6 +404,8 @@ function renderMarkdown(node, raw) {
   let list = null;
   let paragraph = [];
   let fence = null;
+  let table = null;
+  let blank = false;
 
   const flush = () => {
     if (paragraph.length) {
@@ -432,6 +435,23 @@ function renderMarkdown(node, raw) {
 
     const heading = line.match(/^(#{1,4})\s+(.*)$/);
     const bullet = line.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)$/);
+    const row = line.trim().startsWith("|") && line.trim().endsWith("|");
+    if (row) {
+      flush();
+      list = null;
+      blank = false;
+      const cells = line.trim().slice(1, -1).split("|").map((cell) => cell.trim());
+      if (cells.every((cell) => /^:?-{2,}:?$/.test(cell))) continue;
+      if (!table) {
+        table = el("table", "md-table");
+        node.append(table);
+        addRow(table, cells, "th");
+        continue;
+      }
+      addRow(table, cells);
+      continue;
+    }
+    table = null;
     if (heading) {
       flush();
       list = null;
@@ -440,8 +460,10 @@ function renderMarkdown(node, raw) {
       node.append(h);
     } else if (bullet) {
       flush();
-      if (!list) {
-        list = el(/^\s*\d/.test(line) ? "ol" : "ul");
+      blank = false;
+      const ordered = /^\s*\d/.test(line);
+      if (!list || list.tagName.toLowerCase() !== (ordered ? "ol" : "ul")) {
+        list = el(ordered ? "ol" : "ul");
         node.append(list);
       }
       const item = el("li");
@@ -449,9 +471,12 @@ function renderMarkdown(node, raw) {
       list.append(item);
     } else if (!line.trim()) {
       flush();
-      list = null;
+      blank = true;
+    } else if (list && !blank && /^\s{2,}\S/.test(line)) {
+      appendInline(list.lastElementChild, ` ${line.trim()}`);
     } else {
       list = null;
+      blank = false;
       paragraph.push(line.trim());
     }
   }
@@ -461,8 +486,30 @@ function renderMarkdown(node, raw) {
 }
 
 // ----- Inline markdown: tags as pills, **bold**, `code`, plain text -----
+const TEX_WORDS = {
+  "\\geq": "\u2265", "\\leq": "\u2264", "\\neq": "\u2260", "\\approx": "\u2248",
+  "\\times": "\u00d7", "\\cdot": "\u00b7", "\\pm": "\u00b1", "\\alpha": "\u03b1",
+  "\\beta": "\u03b2", "\\delta": "\u03b4", "\\Delta": "\u0394", "\\sigma": "\u03c3",
+  "\\mu": "\u03bc", "\\rho": "\u03c1", "\\le": "\u2264", "\\ge": "\u2265",
+};
+const SUPERSCRIPTS = { "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074" };
+const SUBSCRIPTS = { "0": "\u2080", "1": "\u2081", "2": "\u2082", "3": "\u2083", "4": "\u2084" };
+
+// ----- Turn the small amount of TeX the models write into plain readable text -----
+function plainMath(tex) {
+  let text = tex;
+  text = text.replace(/\\(?:text|mathrm|mathit)\{([^}]*)\}/g, "$1");
+  text = text.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2");
+  for (const [word, symbol] of Object.entries(TEX_WORDS)) text = text.split(word).join(symbol);
+  text = text.replace(/\^\{?(\d)\}?/g, (whole, digit) => SUPERSCRIPTS[digit] || `^${digit}`);
+  text = text.replace(/_\{?(\d)\}?/g, (whole, digit) => SUBSCRIPTS[digit] || `_${digit}`);
+  text = text.replace(/[{}\\]/g, "");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+
 function appendInline(parent, text) {
-  const pattern = /\[PAPER\s[^\]]*?["\u201d]\s*\]|\[PAPER\s[^\]]*\]|\[REASONING\]|\[HYPOTHESIS\]|\*\*[^*\n]+\*\*|`[^`\n]+`/g;
+  const pattern = /\[PAPER\s[^\]]*?["\u201d]\s*\]|\[PAPER\s[^\]]*\]|\[REASONING\]|\[HYPOTHESIS\]|\*\*[^*\n]+\*\*|`[^`\n]+`|\$[^$\n]+\$/g;
   let last = 0;
 
   for (const match of text.matchAll(pattern)) {
@@ -472,6 +519,7 @@ function appendInline(parent, text) {
     else if (token === "[REASONING]") parent.append(el("span", "tag reasoning", "reasoning"));
     else if (token === "[HYPOTHESIS]") parent.append(el("span", "tag hypothesis", "hypothesis"));
     else if (token.startsWith("**")) parent.append(el("strong", "", token.slice(2, -2)));
+    else if (token.startsWith("$")) parent.append(el("span", "math", plainMath(token.slice(1, -1))));
     else parent.append(el("code", "", token.slice(1, -1)));
     last = match.index + token.length;
   }
@@ -598,7 +646,7 @@ function addRow(table, values, cellTag = "td") {
 // ----- Show one bottom panel tab -----
 function showPanel(name) {
   document.querySelectorAll(".panel-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.panel === name));
-  for (const key of ["citations", "critique", "output", "paper"]) {
+  for (const key of ["citations", "critique", "output", "paper", "log"]) {
     $(`panel-${key}`).hidden = key !== name;
   }
   $("ide").classList.remove("no-panel");
@@ -773,6 +821,23 @@ function renderPaperList(papers) {
     };
     list.append(row);
   }
+}
+
+
+// ----- The run log, one JSON object per line, with a download link -----
+function renderLog(event) {
+  const body = $("panel-log");
+  $("count-log").textContent = String(event.lines || 0);
+  body.replaceChildren();
+
+  if (!event.text) {
+    body.append(el("p", "empty", "The run log appears here."));
+    return;
+  }
+  const link = el("a", "log-download", "Download log.jsonl");
+  link.href = URL.createObjectURL(new Blob([event.text], { type: "application/x-ndjson" }));
+  link.download = "log.jsonl";
+  body.append(link, el("pre", "log-text", event.text));
 }
 
 
@@ -963,6 +1028,33 @@ function startTutorialCase(card) {
 }
 
 
+// ----- Drag the top edge of the bottom panel to resize it -----
+function bindPanelGrip() {
+  const grip = $("panel-grip");
+  const panel = grip.parentElement;
+
+  grip.onpointerdown = (event) => {
+    event.preventDefault();
+    grip.setPointerCapture(event.pointerId);
+    grip.classList.add("dragging");
+    const startY = event.clientY;
+    const startHeight = panel.getBoundingClientRect().height;
+
+    const move = (moveEvent) => {
+      const height = startHeight + (startY - moveEvent.clientY);
+      panel.style.height = `${Math.max(90, Math.min(height, window.innerHeight - 180))}px`;
+    };
+    const stop = () => {
+      grip.classList.remove("dragging");
+      grip.onpointermove = null;
+      grip.onpointerup = null;
+    };
+    grip.onpointermove = move;
+    grip.onpointerup = stop;
+  };
+}
+
+
 // ----- Wire buttons, inputs, toggles and keyboard -----
 function bindControls() {
   document.querySelectorAll(".case-card").forEach((card) => {
@@ -986,6 +1078,7 @@ function bindControls() {
     }
   };
 
+  bindPanelGrip();
   $("toggle-panel").onclick = () => {
     const hidden = $("ide").classList.toggle("no-panel");
     $("toggle-panel").setAttribute("aria-pressed", String(!hidden));

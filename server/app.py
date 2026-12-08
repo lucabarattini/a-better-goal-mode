@@ -428,7 +428,31 @@ class DemoSession:
 
             return {"content": [{"type": "text", "text": json.dumps(items, indent=1)}]}
 
-        return create_sdk_mcp_server(name="abgm", version=skill.VERSION, tools=[check_citation, critic])
+        # ----- Tool: append one event to .research/log.jsonl, the run record the user can read -----
+        @tool(
+            "log",
+            "Append to .research/log.jsonl. event=start with the user's question as text, event=final with "
+            "the exact answer shown to the user. Runs in this session only.",
+            {"event": str, "text": str},
+        )
+        async def log(args):
+            event = str(args.get("event", "")).strip()
+            if event not in ("start", "final"):
+                return {"content": [{"type": "text", "text": "event must be start or final"}]}
+
+            await asyncio.to_thread(skill.append_log, root, event, text=str(args.get("text", "")))
+            await self.send_log()
+
+            return {"content": [{"type": "text", "text": f"LOGGED {event}"}]}
+
+        return create_sdk_mcp_server(name="abgm", version=skill.VERSION, tools=[check_citation, critic, log])
+
+    # ----- Send the run log so the browser can show and download it -----
+    async def send_log(self):
+        path = self.root / ".research" / "log.jsonl"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+
+        await self.send({"type": "log", "text": text, "lines": len(text.splitlines())})
 
     # ----- Agent SDK options for this session -----
     def build_agent_options(self):
@@ -482,6 +506,7 @@ class DemoSession:
                 "result": (self.last_check or {}).get("result", "NO CHECK"),
             }
         )
+        await self.send_log()
 
     # ----- Translate one SDK message into compact browser events, never full file contents -----
     async def forward_message(self, message):

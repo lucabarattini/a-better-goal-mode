@@ -554,3 +554,13 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   with no chevron instead of an expander that opens on nothing. tests/test.py gains
   test_thinking_reaches_the_browser: a thinking_delta with text reaches the browser, an empty one does not
   and the complete ThinkingBlock is sent instead, with the warning. 52 tests.
+- 2026-12-08 (owner feedback after a good online run, PASS 12/12, 611 s, 3.283 USD): three fixes.
+  (1) Markdown: a blank line between list items restarted the <ol>, so every step showed as "1."; the
+  renderer now keeps the list across blank lines, folds indented continuation lines into the last item,
+  builds real tables from pipe rows, and turns the little TeX the models write ($R^2$, $\log_2$,
+  $\text{padj}$, \geq) into plain unicode through plainMath. No external library, no CDN.
+  (2) The bottom panel could only be shrunk: CSS resize grows downward, off screen. Replaced by a drag
+  handle on its top edge (pointer events, 90 px to viewport minus 180).
+  (3) The online demo had no log tool, so the agent reported "Log: not written". build_tool_server now
+  exposes a `log` tool writing .research/log.jsonl through skill.append_log, and the session sends the file
+  to the browser after every write and at the end of the run; a new Log tab shows it with a download link.
