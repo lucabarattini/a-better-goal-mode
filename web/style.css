@@ -345,7 +345,7 @@ pre { margin: 0 0 8px; background: var(--term); border: 1px solid var(--bd); pad
 .results-table th:first-child, .results-table td:first-child { text-align: left; }
 
 .footer { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 96px 24px 64px; border-top: 1px solid var(--bd); color: var(--tx3); font-size: 14px; }
-.footer-brand { font-weight: 650; font-size: 16px; color: var(--tx); letter-spacing: -0.01em; }
+.footer-brand { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", sans-serif; font-weight: 700; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.05; color: var(--tx); letter-spacing: -0.04em; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .footer-links a, .footer-icons a { color: var(--tx3); transition: color 0.15s; }
 .footer-links a:hover, .footer-icons a:hover { color: var(--tx); text-decoration: none; }
