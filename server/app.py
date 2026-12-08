@@ -1,10 +1,12 @@
 import asyncio
 import datetime
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import time
 import uuid
@@ -70,6 +72,10 @@ ALWAYS_ALLOWED = {
     "mcp__abgm__critic",
 }
 READ_TOOLS = {"Read", "Grep", "Glob"}
+TUTORIAL_CASES = {
+    "de-genes": "Nissle-Scout, the RNA-seq pipeline up to read counting",
+    "promoters": "Nissle-Scout, the RNA-seq pipeline up to ranked candidate genes",
+}
 WRITE_TOOLS = {"Write", "Edit"}
 
 ACTIVE_IPS = set()
@@ -145,6 +151,8 @@ class DemoSession:
             await self.send({"type": "status", "text": f"Cloning {url} (shallow, nothing is executed)"})
             await asyncio.to_thread(clone_github, url, project)
             self.codebase = url
+        elif mode == "tutorial":
+            self.codebase = await self.load_tutorial_repo(str(message.get("case", "")))
         elif mode == "upload":
             self.codebase = "a folder opened from the browser"
         else:
@@ -201,6 +209,30 @@ class DemoSession:
         if missing:
             await self.send({"type": "status", "text": f"{len(missing)} demo papers are not in the cache yet."})
         await self.send_tree()
+
+    # ----- Unpack one tutorial repository from the private cache into project/ -----
+    async def load_tutorial_repo(self, case):
+        if case not in TUTORIAL_CASES:
+            raise skill.AbortError("Unknown tutorial case.")
+
+        await self.send({"type": "status", "text": f"Loading the {case} repository"})
+        data = await asyncio.to_thread(cache.read_object, f"demo/repos/{case}.tar.gz")
+        if data is None:
+            raise skill.AbortError(f"The {case} repository is not in the cache yet.")
+
+        def unpack():
+            remove_path(self.root / "project")
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+                members = [m for m in archive.getmembers() if not m.isdev() and not m.islnk() and not m.issym()]
+                for member in members:
+                    target = (self.root / member.name).resolve()
+                    if not str(target).startswith(str(self.root.resolve())):
+                        raise skill.AbortError("The tutorial archive has a path outside the session.")
+                archive.extractall(self.root, members=members)
+
+        await asyncio.to_thread(unpack)
+
+        return TUTORIAL_CASES[case]
 
     # ----- Copy one cached ingested file (and its notes, if any) into the session -----
     def place_cached_paper(self, sha256):

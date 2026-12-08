@@ -604,6 +604,7 @@ function showPanel(name) {
 
 // ----- check_citation result: table in the panel, verdict in the trace, colours on the pills -----
 function renderCitations(result) {
+  $("ide").classList.add("panel-big");
   const panel = $("panel-citations");
   const table = el("table");
   addRow(table, ["#", "Status", "Paper", "Pages", "Quote"], "th");
@@ -635,6 +636,7 @@ function renderCitations(result) {
 
 // ----- Critique: table in the panel and a one-line summary in the trace -----
 function renderCritique(items) {
+  $("ide").classList.add("panel-big");
   const panel = $("panel-critique");
   const table = el("table");
   addRow(table, ["Severity", "Claim", "Problem", "Evidence", "Fix"], "th");
@@ -695,6 +697,7 @@ function renderTree(entries, total) {
   }
 
   const container = $("tree");
+  if (!container) return;
   container.replaceChildren(buildTreeLevel(root, "", 0));
   if (!entries.length) container.append(el("div", "tree-empty", "No files yet."));
   if (total > entries.length) container.append(el("div", "tree-empty", `${total - entries.length} more files`));
@@ -754,6 +757,7 @@ function renderPaper(event) {
     row = el("div", "paper-row");
     row.dataset.name = event.name;
     row.append(el("span", "dot"), el("span", "label"));
+    if (!$("paper-list")) return;
     $("paper-list").append(row);
   }
 
@@ -768,6 +772,7 @@ function renderPaper(event) {
 function markStep(step, chip, text) {
   $(step)?.classList.add("done");
   const node = $(chip);
+  if (!node) return;
   node.textContent = text;
   node.classList.add("set");
 }
@@ -1088,49 +1093,24 @@ async function loadResults() {
   }
 }
 
-// ----- Make the welcome card a drop zone for PDFs -----
-function bindDropZone(zone) {
-  zone.ondragover = (event) => {
-    event.preventDefault();
-    zone.classList.add("drop");
-  };
-  zone.ondragleave = () => zone.classList.remove("drop");
-  zone.ondrop = (event) => {
-    event.preventDefault();
-    zone.classList.remove("drop");
-    choosePdfs(event.dataTransfer.files);
-  };
+// ----- Load one tutorial repository with the demo papers and write its question -----
+function startTutorialCase(card) {
+  sendJson({ type: "codebase", mode: "tutorial", case: card.dataset.case });
+  state.codebase = card.dataset.case;
+  markStep("", "chip-codebase", `codebase: ${card.dataset.label}`);
+  useDemoPapers();
+
+  document.querySelectorAll(".case-card").forEach((other) => other.classList.toggle("chosen", other === card));
+  $("question").value = card.dataset.question;
+  $("question").focus();
 }
+
 
 // ----- Wire buttons, inputs, toggles and keyboard -----
 function bindControls() {
-  $("open-folder").onclick = openFolder;
-  $("open-folder-main").onclick = openFolder;
-  $("folder-input").onchange = (event) => {
-    const files = filesFromInput(event.target.files);
-    const name = event.target.files[0]?.webkitRelativePath.split("/")[0] || "folder";
-    confirmProject(files, name);
-  };
-  $("clone-github").onclick = () => cloneRepo($("github-url").value);
-  $("show-clone").onclick = async () => {
-    const dialog = $("clone-dialog");
-    dialog.returnValue = "";
-    dialog.showModal();
-    await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
-    if (dialog.returnValue === "clone") cloneRepo($("github-url-dialog").value);
-  };
-  $("no-codebase").onclick = () => {
-    sendJson({ type: "codebase", mode: "none" });
-    state.codebase = "none";
-    markStep("step-codebase", "chip-codebase", "codebase: none");
-  };
-
-  $("demo-papers").onclick = useDemoPapers;
-  $("demo-papers-side").onclick = useDemoPapers;
-  $("open-pdfs").onclick = () => $("pdf-input").click();
-  $("open-pdfs-side").onclick = () => $("pdf-input").click();
-  $("pdf-input").onchange = (event) => choosePdfs(event.target.files);
-  bindDropZone($("step-papers"));
+  document.querySelectorAll(".case-card").forEach((card) => {
+    card.onclick = () => startTutorialCase(card);
+  });
 
   document.querySelectorAll(".suggestion").forEach((button) => {
     button.onclick = () => {
@@ -1149,10 +1129,6 @@ function bindControls() {
     }
   };
 
-  $("toggle-side").onclick = () => {
-    const hidden = $("ide").classList.toggle("no-side");
-    $("toggle-side").setAttribute("aria-pressed", String(!hidden));
-  };
   $("toggle-panel").onclick = () => {
     const hidden = $("ide").classList.toggle("no-panel");
     $("toggle-panel").setAttribute("aria-pressed", String(!hidden));

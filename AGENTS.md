@@ -514,3 +514,24 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   Not done: scaling the IDE down as the answer grows (owner idea; a zoom would blur the text, the taller
   panel and the locked full screen cover the need). Version 0.4.5.
 - 2026-12-08 (owner): the full-screen lock while the agent runs was removed right after being added ("e odiosa"): wheel and Escape leave the IDE again at any time. The whole snap behaviour is to be redesigned later.
+
+## 2026-12-08 Checkpoint 8: guided tutorial in the online demo
+- Owner decision: the two cut-down Nissle-Scout repositories are NOT committed here (public repo, paper not
+  submitted). demo/nissle-scout/main.py builds them from the owner's local checkouts and uploads them to
+  gs://agentic-ai-for-data-science-abgm-cache/demo/repos/<case>.tar.gz; the server reads them like the demo
+  papers. Cases: de-genes (pipeline up to counting; stages 50, 60, 70 and src/regulondb.py removed, so the
+  answer cannot be read back) and promoters (stages 50 and 60 restored from the full checkout, 70 removed).
+  The builder strips markdown sentences mentioning the media that left the cohort and reports the code lines
+  that still mention them (notebooks 30 and research, src/figures.py, src/utils.py, tests/test.py: docstring
+  examples and filters, left alone on purpose). Tarballs: 95 KB and 122 KB.
+- Server: codebase mode "tutorial" unpacks demo/repos/<case>.tar.gz into project/ (path traversal checked,
+  no links or devices). TUTORIAL_CASES names the two cases.
+- Site: the Explorer column is gone, with it Open folder, Clone from GitHub, Open PDFs and the clone dialog
+  (owner decision: the online demo no longer offers a user's own repo). The welcome is now "Since this is a
+  complex skill, let's start with a brief tutorial": two case cards that load the right repository, the demo
+  papers and the question, plus six paper-only questions that need no codebase. The bottom panel is 200 px
+  and grows to 45vh the first time citations or a critique arrive, and it stays user-resizable.
+- Pending: the owner runs `python3 demo/nissle-scout/main.py build` then `upload` (needs gcloud login), and
+  tries a tutorial case locally. Dead code left in web/app.js from the removed Explorer (openFolder,
+  cloneRepo, confirmProject, choosePdfs, filesFromInput, parseGitignore and the upload dialogs) is still to
+  be cleaned.
