@@ -461,3 +461,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   (subagents, tool calls) is already in Codex's ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl and Claude
   Code's ~/.claude/projects/<project>/<session>.jsonl. Plugin version 0.4.0.
 - 2026-12-08 (owner): Star on GitHub removed from the floating pill nav (the big hero button stays); hero title is now "A Better Goal Mode". bindNavPill no longer references .star-btn.
+- 2026-12-08 (owner): Install panel enlarged (max 1120 px, 40 px tabs, 22 px logos, 17 px commands, 16 px notes, bigger heading); Codex logo supplied by the owner added as web/media/logos/codex.png.
