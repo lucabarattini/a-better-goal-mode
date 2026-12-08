@@ -441,3 +441,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   already COMPLETE, so a rerun reuses .research/ (conversion was already skipped by sha256). Notes
   template heading is now question-independent ("Reusable methods, tools and data") so notes can be
   reused for other questions. Plugin version 0.3.0.
+- 2026-12-08: eval repo ~/Coding/nissle-scout-2.0 created from nissle-scout (owner's go) so the skill cannot
+  read the answer to "how do I find the promoters of my DE genes": fresh git history (one commit), no
+  stage 70 (script, notebook, src/regulondb.py, its tests and config constants), no apps/web, no docs/
+  handover or citations, README and AGENTS.MD trimmed of those references. Papers/ and .research/ copied, so
+  no conversion or reading is repeated. 41 tests pass with the original pixi env. Ground truth for the eval:
+  nissle-scout stage 70 and handover section 7 (tried and rejected). The original nissle-scout handover now
+  records the two-medium pivot (HuTu80 and OE21 only, 12 libraries, commits 100a26f, fc7a7cd, 3fbaffd).
