@@ -577,3 +577,8 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-08: tests/test.py gains test_tutorial_repo_unpacks (a case unpacks into project/, an archive with
   a path outside the session is refused, a missing archive and an unknown case abort). extractall now passes
   filter="data" (Python 3.14 deprecation and a second guard on top of the path check). 53 tests.
+- 2026-12-08 (owner, for the video): the 21 papers are listed in the left column as soon as the session
+  opens, before any question is picked. serve_demo_socket sends paper_list from demo/RNA-SEQ/papers.json
+  (slug, title, pages, sha256); clicking one before the papers are placed reads its cached Opus notes by
+  sha256, and after a question is picked the session copy is used instead. test_web_socket_route now
+  asserts the 21 entries arrive with title, pages and sha256.

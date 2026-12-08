@@ -237,6 +237,16 @@ class DemoSession:
 
         return TUTORIAL_CASES[case]
 
+    # ----- The demo corpus as listed in the manifest, shown before any question is picked -----
+    def list_demo_papers(self):
+        papers = json.loads(DEMO_PAPERS.read_text(encoding="utf-8"))["papers"]
+
+        return [
+            {"slug": paper["slug"], "title": paper["title"], "pages": int(paper["pages"]), "sha256": paper["sha256"]}
+            for paper in papers
+            if not paper.get("duplicate_of")
+        ]
+
     # ----- Title and page count of every ingested paper in the session -----
     def list_session_papers(self):
         folder = self.root / ".research" / INGESTED_DIR_NAME
@@ -247,6 +257,23 @@ class DemoSession:
             papers.append({"slug": path.stem, "title": meta.get("title") or path.stem, "pages": len(pages)})
 
         return papers
+
+    # ----- Show one paper: the session copy when it exists, else the cached notes -----
+    async def open_paper(self, slug, sha256):
+        papers = {paper["slug"]: paper for paper in self.list_session_papers()}
+        if slug in papers:
+            await self.send({"type": "paper_view", **papers[slug], "notes": self.read_paper_notes(slug)})
+            return
+
+        listed = {paper["slug"]: paper for paper in self.list_demo_papers()}
+        paper = listed.get(slug)
+        if paper is None or paper["sha256"] != sha256:
+            return
+
+        notes = await asyncio.to_thread(cache.find_cached, "notes", sha256, NOTES_MODEL_ID)
+        await self.send(
+            {"type": "paper_view", **paper, "notes": notes.decode("utf-8").strip() if notes else ""}
+        )
 
     # ----- Our own reading notes for one paper, never the paper text -----
     def read_paper_notes(self, slug):
@@ -618,10 +645,7 @@ class DemoSession:
         elif kind == "run":
             asyncio.create_task(self.run_agent_safely(str(message.get("question", ""))))
         elif kind == "paper_open":
-            slug = str(message.get("slug", ""))
-            papers = {paper["slug"]: paper for paper in self.list_session_papers()}
-            if slug in papers:
-                await self.send({"type": "paper_view", **papers[slug], "notes": self.read_paper_notes(slug)})
+            await self.open_paper(str(message.get("slug", "")), str(message.get("sha256", "")))
         elif kind == "answer":
             self.receive_answers(str(message.get("id")), message.get("answers") or {})
 
@@ -753,6 +777,7 @@ async def serve_demo_socket(websocket: WebSocket):
     session = DemoSession(websocket.send_json, check_token(websocket.query_params.get("token", "")))
     try:
         await session.send({"type": "ready", "privileged": session.privileged})
+        await session.send({"type": "paper_list", "papers": session.list_demo_papers()})
         await session.send_tree()
         while True:
             frame = await websocket.receive()

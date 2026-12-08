@@ -658,7 +658,11 @@ def test_web_socket_route(tmp_path, monkeypatch):
     monkeypatch.setenv("ABGM_CACHE_DIR", str(tmp_path))
     with TestClient(starlette_app) as client, client.websocket_connect("/web-socket") as socket:
         assert socket.receive_json()["type"] == "ready"
+        papers = socket.receive_json()
         assert socket.receive_json()["type"] == "tree"
+
+    assert papers["type"] == "paper_list" and len(papers["papers"]) == 21
+    assert all(paper["title"] and paper["pages"] and paper["sha256"] for paper in papers["papers"])
 
 
 # ----- The local MCP server answers initialize, tools/list and tools/call over stdio -----

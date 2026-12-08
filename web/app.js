@@ -816,7 +816,7 @@ function renderPaperList(papers) {
     row.title = `${paper.title} (${paper.pages} pages)`;
     row.onclick = () => {
       document.querySelectorAll(".paper-row").forEach((other) => other.classList.toggle("chosen", other === row));
-      sendJson({ type: "paper_open", slug: paper.slug });
+      sendJson({ type: "paper_open", slug: paper.slug, sha256: paper.sha256 || "" });
       showPanel("paper");
     };
     list.append(row);
