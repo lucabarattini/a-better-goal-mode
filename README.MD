@@ -1,29 +1,61 @@
 ![A better goal mode](web/media/readme-banner.jpeg)
 
-# a-better-goal-mode
-
-A skill for Claude Code and Codex that tackles hard research problems and grounds every answer in
-the papers you give it. It converts your PDFs, reads every page, asks you the questions it cannot
-answer on its own, writes an answer where each claim carries an exact quote, verifies every quote
-in code, and has a second model from another family attack the result before you see it.
+A skill for Claude Code and Codex that helps you tackle hard research problems and grounds every answer in
+the papers you give it. It converts your PDFs, reads every page (for real) and  writes an answer based on the SOTA papers.
 
 **Live demo: https://abettergoalmode.cloud.run**
 
-Install it in your own agent from the Install section of that page.
+## How to install it
+
+<img src="web/media/logos/claude-code.png" width="16" align="absmiddle"> **Claude Code.** It asks you for one key and keeps it in your system keychain.
+
+```
+/plugin marketplace add lucabarattini/a-better-goal-mode
+/plugin install a-better-goal-mode@lucabarattini
+```
+
+<img src="web/media/logos/codex.png" width="16" align="absmiddle"> **Codex.** The third line saves your keys once, in your own terminal.
+
+```
+codex plugin marketplace add lucabarattini/a-better-goal-mode
+codex plugin add a-better-goal-mode@lucabarattini
+curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py && python3 /tmp/abgm.py setup
+```
+
+<img src="web/media/logos/antigravity.png" width="16" align="absmiddle"> **Antigravity.**
+
+```
+npx skills add lucabarattini/a-better-goal-mode -a antigravity
+curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py && python3 /tmp/abgm.py setup
+```
+
+One key is enough for the critic: Bedrock, Kimi or DeepSeek. Datalab is optional, for the PDFs.
 
 ## Three tasks for the grader
 
-**1. See what the model read (20 s).** Open https://abettergoalmode.cloud.run, click **Try it**,
-then click any of the 21 papers in the left column. The **Paper** tab shows its page count and the
-reading notes the agent wrote during ingestion: sections with page ranges, method, thresholds, limits.
+**1. See what the model read (20 s).**
 
-**2. Ask about the papers (about 5 min).** Click the third suggested question on the right and press
-Enter. You get the answer with numbered references and exact quotes, then `RESULT: PASS` under
-**Citations**, the second model's findings under **Critique**, and the run record under **Log**.
+1. Open https://abettergoalmode.cloud.run and click **Try it**.
+2. Click any of the 21 papers in the left column.
+3. Read the **Paper** tab: page count, sections with page ranges, method, thresholds, limits. These are
+   the notes the agent wrote while reading that paper, page by page.
 
-**3. Run it on a real codebase (about 10 min, longer than the grading window).** Click **QUESTION #1**
-and press Enter. The agent loads a cut-down RNA-seq project, asks you three to five multiple-choice
-questions, then verifies and critiques its draft before answering. A finished run is in the video.
+**2. Ask about the papers (about 5 min).**
+
+1. Click the third suggested question on the right.
+2. Press Enter.
+3. Watch the answer arrive with numbered references and exact quotes.
+4. Check the bottom panel: `RESULT: PASS` under **Citations**, the second model's findings under
+   **Critique**, the run record under **Log**.
+
+**3. Run it on a real codebase (about 10 min, I know is a bit but complex questions are hard to answer and require some thinking, also for LLMs).**
+
+1. Click **QUESTION #1**. It loads a cut-down RNA-seq project, the 21 papers and the question.
+2. Press Enter.
+3. Answer the three to five multiple-choice questions it asks you. The recommended option is already
+   selected, so you can just send them.
+4. Wait for the answer. Before you see it, every quote is verified in code and the draft goes through
+   the critic.
 
 ## Concepts used
 
