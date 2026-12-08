@@ -429,3 +429,7 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   $PLUGIN_ROOT, then the Codex plugin cache ${CODEX_HOME:-~/.codex}/plugins/cache/lucabarattini/
   a-better-goal-mode/<version>. Tested with a real initialize in all three cases and on the owner's real
   Codex cache. Plugin version bumped to 0.2.0 so both tools pick up the change.
+- 2026-12-07: tests read the owner's real credentials file once it existed (load_credentials bound
+  CREDENTIALS_PATH as a default argument at import, so monkeypatching it had no effect) and made a real
+  Bedrock call. Fixed: the path is resolved at call time. Also: never chain `pytest | tail` before a
+  commit; check pytest's own exit code. Agents must not read ~/.config/a-better-goal-mode/credentials.
