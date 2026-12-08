@@ -1,13 +1,13 @@
 ![A better goal mode](web/media/readme-banner.jpeg)
 
 A skill for Claude Code and Codex that helps you tackle hard research problems and grounds every answer in
-the papers you give it. It converts your PDFs, reads every page (for real) and  writes an answer based on the SOTA papers.
+the papers you give it. It converts your PDFs, reads every page (for real) and writes an answer based on the SOTA papers.
 
 **Live demo: https://abettergoalmode.cloud.run**
 
 ## How to install it
 
-<img src="web/media/logos/claude-code.png" width="16" align="absmiddle"> **Claude Code.** It asks you for one key and keeps it in your system keychain.
+<img src="web/media/logos/claude-code.png" width="16" align="absmiddle"> **Claude Code.**
 
 ```
 /plugin marketplace add lucabarattini/a-better-goal-mode
@@ -29,7 +29,17 @@ npx skills add lucabarattini/a-better-goal-mode -a antigravity
 curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py && python3 /tmp/abgm.py setup
 ```
 
-One key is enough for the critic: Bedrock, Kimi or DeepSeek. Datalab is optional, for the PDFs.
+One key is enough for the critic: Bedrock, Kimi or DeepSeek. 
+
+Datalab is optional, it's for the PDFs to .md conversion. I've used it.
+
+## How to run it locally
+
+```
+uv sync
+uv run abgm-server
+```
+
 
 ## Three tasks for the grader
 
@@ -51,9 +61,9 @@ One key is enough for the critic: Bedrock, Kimi or DeepSeek. Datalab is optional
 
 1. Click **QUESTION #1**. It loads a real RNA-seq project I'm working on, the 21 papers and the question.
 2. Press Enter.
-3. It might ask you some questions, in case answer them.
-4. Wait for the answer. 
-5. Enjoy it
+3. It might ask you some questions. If it does, answer them.
+4. Wait for the answer.
+5. Enjoy it.
 
 ## Concepts used
 
@@ -61,13 +71,6 @@ One key is enough for the critic: Bedrock, Kimi or DeepSeek. Datalab is optional
 |---|---|---|
 | Generator/Critic | Multi-Agent | `skills/a-better-goal-mode/main.py` (`run_critic`, `verify_critique`), `server/critic.py`: Kimi K3 reviews Claude, and every quote the critic gives is checked against the pages. |
 | Parallel fan-out | Multi-Agent | `skills/a-better-goal-mode/SKILL.md` step 2: one subagent per each paper, working towards the goal of reading every page. |
-| Your own MCP server | Coding Agents | `server/mcp_setup.py` serves the skill over MCP; 
-| Human-in-the-loop | Tools and Harnesses | `SKILL.md` step 3, `DemoSession.ask_user` in `server/app.py |
+| Your own MCP server | Coding Agents | `server/mcp_setup.py` serves the skill over MCP, and `main.py mcp` is the local stdio server the plugin starts, so your keys never reach the model. |
+| Human-in-the-loop | Tools and Harnesses | `SKILL.md` step 3 and `DemoSession.ask_user` in `server/app.py`: it has to ask before it answers. |
 | Guardrails | Tools and Harnesses | `can_use_tool` in `server/app.py` keeps the agent inside the session folder and lets it write one file only; `scan_injection` in `main.py` flags any instruction hidden in a paper; `check_citations` compares every quote with the page it claims, and one mismatch fails the whole answer. |
-
-## Run it locally
-
-```
-uv sync
-uv run abgm-server
-```
