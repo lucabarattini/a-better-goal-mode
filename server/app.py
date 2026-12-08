@@ -28,7 +28,7 @@ from claude_agent_sdk import (
 )
 from claude_agent_sdk.types import HookMatcher, PermissionResultAllow, PermissionResultDeny
 from starlette.applications import Starlette
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
+from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
@@ -866,6 +866,21 @@ async def serve_skill_file(request):
     return FileResponse(SKILL_DIR / "main.py", media_type="text/x-python")
 
 
+# ----- GET /paper/<sha256>.pdf: stream one demo paper from the private cache -----
+async def serve_demo_pdf(request):
+    sha256 = request.path_params["sha256"]
+    papers = json.loads(DEMO_PAPERS.read_text(encoding="utf-8"))["papers"]
+    known = {paper["sha256"] for paper in papers}
+    if sha256 not in known:
+        return PlainTextResponse("unknown paper", status_code=404)
+
+    data = await asyncio.to_thread(cache.read_object, cache.build_key("pdf", sha256, demo=True))
+    if data is None:
+        return PlainTextResponse("paper not in the cache", status_code=404)
+
+    return Response(data, media_type="application/pdf", headers={"Content-Disposition": "inline"})
+
+
 # ----- GET /robots.txt: keep the site out of search engines -----
 async def serve_robots(request):
     return PlainTextResponse("User-agent: *\nDisallow: /\n")
@@ -883,6 +898,7 @@ starlette_app = Starlette(
         Route("/health", serve_health),
         Route("/robots.txt", serve_robots),
         Route("/skill/main.py", serve_skill_file),
+        Route("/paper/{sha256:str}.pdf", serve_demo_pdf),
         Route("/api/results", serve_results),
         Route("/convert", serve_convert, methods=["POST"]),
         Route("/critic", serve_critic, methods=["POST"]),

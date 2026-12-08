@@ -555,6 +555,27 @@ def test_tutorial_repo_unpacks(demo_session, tmp_path, monkeypatch):
         asyncio.run(demo_session.load_tutorial_repo("not-a-case"))
 
 
+# ----- The demo PDF route serves only papers from the manifest -----
+def test_demo_pdf_route(tmp_path, monkeypatch):
+    import json as json_module
+
+    from starlette.testclient import TestClient
+
+    from server import app as server_app
+
+    manifest = json_module.loads(server_app.DEMO_PAPERS.read_text())["papers"]
+    sha256 = manifest[0]["sha256"]
+    monkeypatch.setattr(server_app.cache, "read_object", lambda key: b"%PDF-1.7 fake")
+
+    with TestClient(server_app.starlette_app) as client:
+        good = client.get(f"/paper/{sha256}.pdf")
+        unknown = client.get("/paper/" + "0" * 40 + ".pdf")
+
+    assert good.status_code == 200 and good.headers["content-type"] == "application/pdf"
+    assert good.content.startswith(b"%PDF")
+    assert unknown.status_code == 404
+
+
 # ----- Sandbox probes: everything outside the policy is denied -----
 def test_demo_tool_policy(demo_session):
     import asyncio

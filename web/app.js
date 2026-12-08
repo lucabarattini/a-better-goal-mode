@@ -818,6 +818,7 @@ function renderPaperList(papers) {
       document.querySelectorAll(".paper-row").forEach((other) => other.classList.toggle("chosen", other === row));
       sendJson({ type: "paper_open", slug: paper.slug, sha256: paper.sha256 || "" });
       showPanel("paper");
+      if (paper.sha256) openPdf(paper);
     };
     list.append(row);
   }
@@ -838,6 +839,28 @@ function renderLog(event) {
   link.href = URL.createObjectURL(new Blob([event.text], { type: "application/x-ndjson" }));
   link.download = "log.jsonl";
   body.append(link, el("pre", "log-text", event.text));
+}
+
+
+// ----- Open one paper as a PDF in the middle of the IDE -----
+function openPdf(paper) {
+  const frame = $("pdf-view");
+  frame.src = `/paper/${paper.sha256}.pdf`;
+  $("tab-pdf-label").textContent = paper.title.length > 40 ? `${paper.title.slice(0, 40)}...` : paper.title;
+  $("tab-pdf").hidden = false;
+  showIdeTab("pdf");
+}
+
+
+// ----- Switch the middle of the IDE between the agent trace and the open paper -----
+function showIdeTab(name) {
+  const pdf = name === "pdf";
+  $("trace").hidden = pdf;
+  $("pdf-view").hidden = !pdf;
+  $("tab-agent").classList.toggle("active", !pdf);
+  $("tab-agent").setAttribute("aria-selected", String(!pdf));
+  $("tab-pdf").classList.toggle("active", pdf);
+  $("tab-pdf").setAttribute("aria-selected", String(pdf));
 }
 
 
@@ -980,6 +1003,8 @@ function bindControls() {
     }
   };
 
+  $("tab-agent").onclick = () => showIdeTab("agent");
+  $("tab-pdf").onclick = () => showIdeTab("pdf");
   bindPanelGrip();
   $("toggle-panel").onclick = () => {
     const hidden = $("ide").classList.toggle("no-panel");

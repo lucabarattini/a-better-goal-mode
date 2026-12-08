@@ -73,8 +73,9 @@ Columbia "Agentic AI for Data Science" final project. Deadline 2026-12-09. Spec:
   ~/.config/a-better-goal-mode/credentials (0600, written only by `main.py setup` run by the
   user). Never from CLI args, never printed, every error through redact(). Never run env/printenv
   or read the credentials file from an agent session; never ask the user to paste a key.
-- Demo PDFs are not committed (copyright); they live in the private GCS bucket. The site never
-  serves full paper text or PDFs; tool results are shown as summaries only. Test fixtures are
+- Demo PDFs are not committed (copyright); they live in the private GCS bucket. The owner decided on
+  2026-12-08 that the site may serve them: GET /paper/<sha256>.pdf streams a paper from the cache when
+  its hash is in demo/RNA-SEQ/papers.json, and the IDE opens it in a tab next to the agent trace. Test fixtures are
   synthetic text, never real paper text.
 - Online demo agent: no Bash/WebFetch/WebSearch; can_use_tool allows only Read/Grep/Glob inside
   the session dir, Write/Edit only on .research/notes.md, Skill, Agent, AskUserQuestion, and the
@@ -583,3 +584,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   sha256, and after a question is picked the session copy is used instead. test_web_socket_route now
   asserts the 21 entries arrive with title, pages and sha256.
 - 2026-12-08 (owner): the floating pill now hides as soon as the page scrolls past 80 px and comes back only at the top. The Results/benchmark section is gone from the site (no concept of the project is about it), with its nav and footer links and the chart code in app.js and style.css.
+- 2026-12-08 (owner decision, overrides the earlier rule): clicking a paper in the IDE opens the real PDF
+  in the middle of the IDE. serve_demo_pdf streams it from the private cache and refuses any hash not in
+  the manifest; the trace moves behind a second tab. test_demo_pdf_route covers both cases.
