@@ -1129,61 +1129,19 @@ function bindFloatingNav() {
 // ----- Snap stage: crossing about an inch into the IDE zone snaps the page to it and makes it full screen -----
 function bindScrollStage() {
   const stage = $("ide-stage");
-  const INCH = 96;
   const enabled = () => window.innerWidth > 860;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lastY = window.scrollY;
-  let settling = false;
-  let queued = false;
 
   const setFull = (on) => {
     stage.classList.toggle("full", on);
     document.body.classList.toggle("ide-full", on);
     $("toggle-full").setAttribute("aria-pressed", String(on));
+    if (!on) return;
+    const target = stage.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
   };
 
-  const holdScroll = (event) => {
-    if (settling) event.preventDefault();
-  };
-
-  const snapIn = () => {
-    settling = true;
-    setFull(true);
-    const target = () => stage.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: target(), behavior: reduced ? "auto" : "smooth" });
-    setTimeout(() => {
-      if (Math.abs(stage.getBoundingClientRect().top) > 1) window.scrollTo({ top: target(), behavior: "auto" });
-      settling = false;
-      lastY = window.scrollY;
-    }, reduced ? 50 : 650);
-  };
-
-  const check = () => {
-    queued = false;
-    if (!enabled() || settling) {
-      lastY = window.scrollY;
-      return;
-    }
-    const box = stage.getBoundingClientRect();
-    const down = window.scrollY > lastY;
-    const up = window.scrollY < lastY;
-    lastY = window.scrollY;
-    const full = stage.classList.contains("full");
-
-    if (!full && down && box.top < window.innerHeight - INCH && box.top > 0) snapIn();
-    else if (!full && up && box.bottom > INCH && box.top < 0) snapIn();
-    else if (full && (box.top > INCH || box.bottom < window.innerHeight - INCH)) setFull(false);
-  };
-
-  window.addEventListener("scroll", () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(check);
-  }, { passive: true });
-
-  window.addEventListener("wheel", holdScroll, { passive: false });
-  window.addEventListener("touchmove", holdScroll, { passive: false });
-  $("toggle-full").onclick = () => (stage.classList.contains("full") ? setFull(false) : snapIn());
+  $("toggle-full").onclick = () => setFull(!stage.classList.contains("full"));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && stage.classList.contains("full") && !document.querySelector("dialog[open]")) setFull(false);
   });
@@ -1191,7 +1149,7 @@ function bindScrollStage() {
     link.addEventListener("click", (event) => {
       if (!enabled()) return;
       event.preventDefault();
-      snapIn();
+      setFull(true);
       history.replaceState(null, "", "#try");
     });
   });

@@ -564,3 +564,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   (3) The online demo had no log tool, so the agent reported "Log: not written". build_tool_server now
   exposes a `log` tool writing .research/log.jsonl through skill.append_log, and the session sends the file
   to the browser after every write and at the end of the run; a new Log tab shows it with a download link.
+- 2026-12-08 (owner): the scroll snap is gone. Scrolling never enters or leaves full screen; the IDE goes
+  full screen only from the title-bar button or the "Try it" links, and Escape or the button leaves it.
+  bindScrollStage no longer listens to scroll, wheel or touchmove, so the page always scrolls freely.
