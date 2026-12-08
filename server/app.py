@@ -399,7 +399,9 @@ class DemoSession:
         prompt = (
             f"/a-better-goal-mode {question.strip()}\n\n"
             f"Session facts: the codebase is in project/ ({self.codebase}). The papers are already converted "
-            "in .research/ingested-papers/ and listed in papers/index.md. Bash is not available: use the "
+            "in .research/ingested-papers/ and listed in papers/index.md, and .research/notes.md already "
+            "covers every one of them, so step 2 is done. notes.md is hundreds of KB: grep it and read only "
+            "the matching part with offset and limit, never whole. Bash is not available: use the "
             "mcp__abgm__check_citation and mcp__abgm__critic tools for steps 5 and 6."
         )
         started = time.monotonic()

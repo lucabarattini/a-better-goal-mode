@@ -252,7 +252,7 @@ input[type="url"] { min-width: 260px; font-size: 13px; }
 
 .thought { margin: 4px 0 10px; }
 .thought .group-head .label.live { background: linear-gradient(90deg, var(--tx3) 0%, var(--tx) 50%, var(--tx3) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
-.thought-body { margin: 2px 0 6px 13px; padding: 2px 0 2px 14px; border-left: 1px solid var(--rail); color: var(--tx3); font-size: 12.5px; white-space: pre-wrap; max-height: 184px; overflow: auto; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
+.thought-body { margin: 2px 0 6px 13px; padding: 2px 0 20px 14px; border-left: 1px solid var(--rail); color: var(--tx3); font-size: 12.5px; white-space: pre-wrap; max-height: 184px; overflow: auto; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
 
 .answer { font-size: 14.5px; line-height: 1.65; color: var(--tx); margin: 8px 0 14px; animation: row-in 0.3s ease-out both; }
 .answer p { margin: 0 0 10px; }

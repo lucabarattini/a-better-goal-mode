@@ -493,3 +493,12 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   anti-flip; profile tags). Fix: step 0 reads the script that produces the question's input and how it defines
   its thresholds and scores; step 4 names those definitions and says whether the recommendation holds under
   them. Run comparison written for the owner's design doc (not committed). Version 0.4.3.
+- 2026-12-08: first live run of the online demo (nissle-scout-2.0 + 21 demo papers, Opus 5): RESULT: NO CHECK,
+  128 s, 2.371 USD. Three faults. (1) Read failed on .research/notes.md: in a demo session it is the 21 cached
+  Opus notes concatenated, 264 KB, over Claude Code's Read limit; the 66 KB notebook failed the same way. The
+  step 4 planning bullet added in 0.4.1 ("from notes.md, list every paper") is what made the agent open it
+  whole. SKILL.md now says to grep first and read with offset and limit; the session prompt says notes.md
+  already covers every paper and must not be read whole. (2) The thinking body was invisible: .thought-body
+  has a bottom fade mask over the last 18 px, which eats the whole element when the text is short. Fixed with
+  20 px of bottom padding, so the fade always falls on empty space. (3) The agent called ListAgents, which the
+  policy denies; it is not in ALWAYS_ALLOWED and stays denied. Version 0.4.4.

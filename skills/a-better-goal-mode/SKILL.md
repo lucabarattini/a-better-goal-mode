@@ -73,6 +73,7 @@ Write a tagged draft first. Do not show it to the user: it only goes to `check_c
 
 Plan before you write:
 - From `.research/notes.md`, list every paper that bears on the question and what it gives: a tool, a method, a dataset, a threshold. The answer is built from these. A step that names a method or a tool cites the paper it comes from.
+- Never open a large file whole: `notes.md` and a notebook can be hundreds of KB and the read fails. Grep for the terms of the question first, then Read only the matching part with offset and limit.
 - From step 0, list the user's own inputs for this question: the files, tables, columns, genome or assembly, scripts and outputs already in the repo. The steps start from them by name.
 - Name the user's own definitions that the answer depends on (the thresholds and scores of the script that makes its input) and say in one line whether the recommendation holds under them, or which one it would change.
 - If most steps would be `[REASONING]`, you are not using the papers: go back to the notes.
