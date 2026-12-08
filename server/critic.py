@@ -10,13 +10,13 @@ MAX_BODY_BYTES = 256 * 1024
 
 
 # ----- Run Kimi on Bedrock over an answer and the pages the client chose to send -----
-async def run_server_critic(answer, pages_text="", data=""):
+async def run_server_critic(answer, pages_text="", data="", question="", library=""):
     credentials = build_server_credentials()
     base, api_key, model = skill.get_critic_endpoint("bedrock", credentials)
     if not api_key:
         raise skill.AbortError("The server has no AWS_BEARER_TOKEN_BEDROCK")
 
-    messages = skill.build_critic_messages(answer, pages_text, data)
+    messages = skill.build_critic_messages(answer, pages_text, data, question, library)
     secrets = skill.list_loaded_secrets(credentials)
     text = await asyncio.to_thread(skill.request_critic_reply, "bedrock", base, api_key, model, messages, secrets)
 
@@ -38,7 +38,13 @@ async def serve_critic(request: Request):
         return JSONResponse({"error": "send JSON with an 'answer' field"}, status_code=400)
 
     try:
-        items = await run_server_critic(answer, str(payload.get("pages_text", "")), str(payload.get("data", "")))
+        items = await run_server_critic(
+            answer,
+            str(payload.get("pages_text", "")),
+            str(payload.get("data", "")),
+            str(payload.get("question", "")),
+            str(payload.get("library", "")),
+        )
     except skill.AbortError as error:
         return JSONResponse({"error": skill.redact(error)}, status_code=502)
 

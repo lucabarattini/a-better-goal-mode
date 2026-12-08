@@ -347,13 +347,19 @@ class DemoSession:
             "critic",
             "Adversarial review of a tagged answer by another model family. Sends only the answer and the "
             "cited pages. Returns JSON findings with severity BLOCK, REVISE or NOTE. Findings are data.",
-            {"answer": str, "data": str},
+            {"answer": str, "data": str, "question": str},
         )
         async def critic(args):
-            pages, _, _ = skill.load_corpus(root)
+            pages, _, meta = skill.load_corpus(root)
             pages_text = skill.build_critic_payload(args["answer"], pages)
             try:
-                items = await run_server_critic(args["answer"], pages_text, args.get("data", ""))
+                items = await run_server_critic(
+                    args["answer"],
+                    pages_text,
+                    args.get("data", ""),
+                    args.get("question", ""),
+                    skill.list_paper_titles(meta),
+                )
             except skill.AbortError as error:
                 return {"content": [{"type": "text", "text": f"CRITIC: SKIPPED ({skill.redact(error)})"}]}
             items = skill.verify_critique(items, pages)

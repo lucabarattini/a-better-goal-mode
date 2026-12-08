@@ -476,3 +476,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   steps name file, tool and output, quote backs the main recommendation, "what would you run tomorrow" check.
   Step 5: local tools send nothing; never strip details to get a call approved, ask the user instead. MCP tool
   descriptions say which tools run locally. Version 0.4.1.
+- 2026-12-08: the critic now gets QUESTION (user's question, verbatim; --question / MCP `question`) and LIBRARY
+  (slug and title of every ingested paper, list_paper_titles) and a new check 0: an answer that does not answer
+  the question concretely is a BLOCK; an unused, clearly relevant paper is a REVISE. Server critic, /critic and
+  the demo tool pass them through. SKILL step 6 sends question and a data sentence with organism and real
+  design; after a "does not answer" BLOCK the agent rewrites and gets one more critic round. Also found in the
+  log: Codex's own memory (MEMORY.md, <oai-mem-citation> with the earlier nissle-scout rollout) leaked into the
+  nissle-scout-2.0 run, so eval runs in Codex must have memories off. Version 0.4.2.

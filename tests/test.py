@@ -665,7 +665,8 @@ def test_critic_log_keeps_prompt_and_reply(project, monkeypatch, capsys):
     monkeypatch.setattr(skill, "request_critic_reply", lambda *args: reply)
     monkeypatch.setattr("sys.stdin", io.StringIO("[REASONING] A t-test per time point is enough."))
 
-    assert skill.main(["critic", "--root", str(project), "--data", "six time points"]) == 0
+    question = "How should I test six time points?"
+    assert skill.main(["critic", "--root", str(project), "--data", "six time points", "--question", question]) == 0
     capsys.readouterr()
     text = (project / ".research" / "log.jsonl").read_text()
     event = json.loads(text.splitlines()[-1])
@@ -673,6 +674,8 @@ def test_critic_log_keeps_prompt_and_reply(project, monkeypatch, capsys):
     assert event["event"] == "critic" and event["backend"] == "kimi" and event["raw_reply"] == reply
     assert event["messages"][0]["role"] == "system" and event["messages"][0]["content"] == skill.CRITIC_SYSTEM_PROMPT
     assert event["verified_findings"][0]["severity"] == "REVISE"
+    user = event["messages"][1]["content"]
+    assert user.startswith(f"QUESTION:\n{question}") and "LIBRARY:\n" in user and "(not provided)" not in user
     assert "sk-secret-123456789" not in text
 
 
