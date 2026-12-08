@@ -483,3 +483,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   design; after a "does not answer" BLOCK the agent rewrites and gets one more critic round. Also found in the
   log: Codex's own memory (MEMORY.md, <oai-mem-citation> with the earlier nissle-scout rollout) leaked into the
   nissle-scout-2.0 run, so eval runs in Codex must have memories off. Version 0.4.2.
+- 2026-12-08 (owner): IDE welcome card moved up (trace top padding 10 px, no top margin) and a couple of px smaller (title 16, step titles 13, suggestions 12); its suggestions are the two demo questions, phrased "these papers".
