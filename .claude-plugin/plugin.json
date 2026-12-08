@@ -1,7 +1,7 @@
 {
   "name": "a-better-goal-mode",
   "displayName": "a better goal mode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reads the repo and every paper in full, asks multiple-choice questions with a recommended answer, answers with tagged claims, verifies every citation in code, and gets a cross-model critique.",
   "author": {
     "name": "Luca Barattini",
@@ -58,10 +58,10 @@
   },
   "mcpServers": {
     "abgm": {
-      "command": "python3",
+      "command": "sh",
       "args": [
-        "${CLAUDE_PLUGIN_ROOT}/skills/a-better-goal-mode/main.py",
-        "mcp"
+        "-c",
+        "for root in \"${CLAUDE_PLUGIN_ROOT}\" \"$PLUGIN_ROOT\" $(ls -d \"${CODEX_HOME:-$HOME/.codex}\"/plugins/cache/lucabarattini/a-better-goal-mode/* 2>/dev/null | sort -r); do [ -f \"$root/skills/a-better-goal-mode/main.py\" ] && exec python3 \"$root/skills/a-better-goal-mode/main.py\" mcp; done; echo \"a-better-goal-mode: main.py not found\" >&2; exit 1"
       ],
       "env": {
         "DEEPSEEK_API_KEY": "${user_config.deepseek_api_key}",

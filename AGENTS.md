@@ -422,3 +422,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   plain names: "Bedrock API key", "Kimi API key", "DeepSeek API key", "Datalab API key (PDF to
   Markdown)", "Bedrock region"; env var names (AWS_BEARER_TOKEN_BEDROCK etc.) stay internal. Use plain
   product names in anything a user reads.
+- 2026-12-07: in Codex 0.174 the plugin MCP server did not start: `codex mcp get abgm` showed the args
+  with a literal ${CLAUDE_PLUGIN_ROOT} (Codex knows ${PLUGIN_ROOT}, not the Claude name), so the skill
+  fell back to Bash (it still worked: Datalab, check_citation and the Bedrock critic all ran). The
+  server now starts through `sh -c`: it tries $CLAUDE_PLUGIN_ROOT (substituted by Claude Code), then
+  $PLUGIN_ROOT, then the Codex plugin cache ${CODEX_HOME:-~/.codex}/plugins/cache/lucabarattini/
+  a-better-goal-mode/<version>. Tested with a real initialize in all three cases and on the owner's real
+  Codex cache. Plugin version bumped to 0.2.0 so both tools pick up the change.
