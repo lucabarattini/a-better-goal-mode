@@ -518,6 +518,43 @@ def test_thinking_reaches_the_browser(demo_session):
     assert warned and "thinking stream carries no text" in warned[0]["text"]
 
 
+# ----- A tutorial case unpacks into project/ and refuses an archive that escapes the session -----
+def test_tutorial_repo_unpacks(demo_session, tmp_path, monkeypatch):
+    import asyncio
+    import io
+    import tarfile
+
+    from server import app as server_app
+
+    abort = server_app.skill.AbortError
+
+    def archive(name):
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as handle:
+            payload = b"MIN_BASE_MEAN = 50.0\n"
+            info = tarfile.TarInfo(name)
+            info.size = len(payload)
+            handle.addfile(info, io.BytesIO(payload))
+        return buffer.getvalue()
+
+    good = archive("project/src/config.py")
+    monkeypatch.setattr(server_app.cache, "read_object", lambda key: good)
+    label = asyncio.run(demo_session.load_tutorial_repo("de-genes"))
+
+    assert "Nissle-Scout" in label
+    assert (demo_session.root / "project" / "src" / "config.py").read_text() == "MIN_BASE_MEAN = 50.0\n"
+
+    monkeypatch.setattr(server_app.cache, "read_object", lambda key: archive("../escaped.py"))
+    with pytest.raises(abort):
+        asyncio.run(demo_session.load_tutorial_repo("promoters"))
+
+    monkeypatch.setattr(server_app.cache, "read_object", lambda key: None)
+    with pytest.raises(abort):
+        asyncio.run(demo_session.load_tutorial_repo("de-genes"))
+    with pytest.raises(abort):
+        asyncio.run(demo_session.load_tutorial_repo("not-a-case"))
+
+
 # ----- Sandbox probes: everything outside the policy is denied -----
 def test_demo_tool_policy(demo_session):
     import asyncio

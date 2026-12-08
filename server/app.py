@@ -231,7 +231,7 @@ class DemoSession:
                     target = (self.root / member.name).resolve()
                     if not str(target).startswith(str(self.root.resolve())):
                         raise skill.AbortError("The tutorial archive has a path outside the session.")
-                archive.extractall(self.root, members=members)
+                archive.extractall(self.root, members=members, filter="data")
 
         await asyncio.to_thread(unpack)
 

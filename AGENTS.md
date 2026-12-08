@@ -574,3 +574,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   quotes were retyped from memory, so step 4 says to grep the ingested file for a distinctive phrase and
   copy from that output. Checked and withdrawn: counting_summary.tsv is real (STAGE3_SUMMARY_TSV_FILENAME in
   src/config.py). Version 0.4.6.
+- 2026-12-08: tests/test.py gains test_tutorial_repo_unpacks (a case unpacks into project/, an archive with
+  a path outside the session is refused, a missing archive and an unknown case abort). extractall now passes
+  filter="data" (Python 3.14 deprecation and a second guard on top of the path check). 53 tests.
