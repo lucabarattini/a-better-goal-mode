@@ -70,7 +70,12 @@ Pages covered: 1-14
 
 Write a tagged draft first. Do not show it to the user: it only goes to `check_citation` (step 5) and `critic` (step 6). The user sees the clean version of step 7.
 
-Answer only the question that was asked: no steps before or after it unless the user asked for them. Be short and direct. Shape of the draft:
+Plan before you write:
+- From `.research/notes.md`, list every paper that bears on the question and what it gives: a tool, a method, a dataset, a threshold. The answer is built from these. A step that names a method or a tool cites the paper it comes from.
+- From step 0, list the user's own inputs for this question: the files, tables, columns, genome or assembly, scripts and outputs already in the repo. The steps start from them by name.
+- If most steps would be `[REASONING]`, you are not using the papers: go back to the notes.
+
+Answer only the question that was asked: no steps before or after it unless the user asked for them. Be direct. The first sentence is the answer itself: the concrete method and tools, in order, for this user's data. Never a general principle. Shape of the draft:
 
 ```
 **In short:** <one or two sentences: what to do>
@@ -80,10 +85,11 @@ Answer only the question that was asked: no steps before or after it unless the 
 2. ...
 ```
 
-- At most 7 steps. Each step is at most 2 sentences and names something concrete the user can run or decide.
-- At most one `[PAPER]` quote per step: the strongest one. No background, no literature review, no list of alternatives the user did not ask for.
+- At most 7 steps. Each step names what to run or decide, on which of the user's files, with which tool, and what comes out.
+- Cite the quote that supports the step's main recommendation, not a side detail. Use `[REASONING]` only for the glue between paper-backed steps. No background, no literature review, no list of alternatives the user did not ask for.
 - Add a short **Watch out** part only when there is a real risk for this user's data that would change what they do (at most 3 bullets). Otherwise leave it out.
 - About 300 words outside the quotes. If more is really needed, say what you left out in one line at the end.
+- Before step 5, check: would the user know what to run tomorrow, on their files, to answer exactly their question? If not, rewrite.
 - Answer in the user's language. Tags stay in English.
 - Tag every claim in the draft:
   - `[PAPER <slug> p.<n> "<exact quote>"]` or `[PAPER <slug> p.<n>-<m> "<exact quote>"]` for a quote spanning pages;
@@ -94,6 +100,7 @@ Answer only the question that was asked: no steps before or after it unless the 
 
 ## 5 VERIFY
 
+- `check_citation`, `coverage` and `log` run on this machine and send nothing over the network. Only `critic` sends data, to the provider the user configured with their own key. Never remove project details from the answer to get a tool call approved: if the agent's permission system denies a call, ask the user to approve it and send the same answer.
 - Call the `check_citation` tool with the answer, or pipe it: `python3 <MAIN> check_citation - <<'ANSWER'` ... `ANSWER`.
 - Fix every line that is not `VERIFIED`: WRONG_PAGE (use the page it gives), PARAPHRASE and NOT_FOUND (copy the exact text or turn the claim into [REASONING]), TOO_SHORT (quote more), UNKNOWN_PAPER (use a slug from the coverage list).
 - Repeat until the last line is `RESULT: PASS`.

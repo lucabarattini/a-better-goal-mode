@@ -466,3 +466,13 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-08 (owner): footer title "A Better Goal Mode" in the hero face (system display, bold, -0.04em), copyright line renamed too.
 - 2026-12-08 (owner): Codex install tab now includes the setup line (curl /skill/main.py then setup, same as Antigravity and OpenClaw) because Codex has no install-time key prompt; the owner-only path ~/Coding/... is not used on the site. Install notes are 19 px, suggested questions 16 px.
 - 2026-12-08 (owner): Codex tab notes shortened to three lines.
+- 2026-12-08: second real run (nissle-scout-2.0, Codex, about 6 min, PASS 4/4, Kimi 1 REVISE). The owner judged
+  that it did not answer the question. From .research/log.jsonl: 8 of 12 claims were [REASONING]; the 4 quotes
+  backed side details (thresholds), not the recommendation; the most relevant paper (TU prediction from
+  sequence and expression) was never used; no step named the user's files. Codex's auto-approval reviewer
+  denied the local check_citation call for "disclosure risk", and the agent stripped project details (even
+  "Nissle" from the critic data) to get it approved. Fixes in SKILL.md step 4: plan from notes.md (relevant
+  papers and what each gives) and from the repo (the user's files), first sentence is the concrete answer,
+  steps name file, tool and output, quote backs the main recommendation, "what would you run tomorrow" check.
+  Step 5: local tools send nothing; never strip details to get a call approved, ask the user instead. MCP tool
+  descriptions say which tools run locally. Version 0.4.1.
