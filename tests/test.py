@@ -613,6 +613,12 @@ def test_mcp_server_over_stdio(project, corpus, tmp_path):
             "method": "tools/call",
             "params": {"name": "critic", "arguments": {"answer": "[REASONING] x"}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {"name": "log", "arguments": {"event": "start", "text": "How do I call DE genes?"}},
+        },
     ]
     env = {
         "PATH": "/usr/bin:/bin",
@@ -631,17 +637,43 @@ def test_mcp_server_over_stdio(project, corpus, tmp_path):
     )
     replies = {reply["id"]: reply for reply in map(json.loads, completed.stdout.splitlines())}
 
-    assert set(replies) == {1, 2, 3, 4}
+    assert set(replies) == {1, 2, 3, 4, 5}
     assert replies[1]["result"]["serverInfo"]["name"] == "a-better-goal-mode"
     assert [tool["name"] for tool in replies[2]["result"]["tools"]] == [
         "convert_to_md",
         "coverage",
         "check_citation",
         "critic",
+        "log",
     ]
     assert replies[3]["result"]["content"][0]["text"].endswith("RESULT: PASS")
     critic_text = replies[4]["result"]["content"][0]["text"]
     assert "CRITIC: SKIPPED" in critic_text and f"python3 {main_py} setup" in critic_text
+
+    events = [json.loads(line) for line in (project / ".research" / "log.jsonl").read_text().splitlines()]
+    assert [event["event"] for event in events] == ["check_citation", "critic", "start"]
+    assert events[0]["draft"] == answer and events[0]["result"]["result"] == "PASS"
+    assert events[2]["text"] == "How do I call DE genes?" and "# a-better-goal-mode" in events[2]["skill_prompt"]
+
+
+# ----- The critic log keeps the system prompt, the raw model reply and the findings, never the key -----
+def test_critic_log_keeps_prompt_and_reply(project, monkeypatch, capsys):
+    reply = (
+        '[{"severity": "REVISE", "claim": "t-test", "problem": "six time points", "evidence": "", "fix": "use LRT"}]'
+    )
+    monkeypatch.setattr(skill, "load_credentials", lambda path=None: {"KIMI_API_KEY": "sk-secret-123456789"})
+    monkeypatch.setattr(skill, "request_critic_reply", lambda *args: reply)
+    monkeypatch.setattr("sys.stdin", io.StringIO("[REASONING] A t-test per time point is enough."))
+
+    assert skill.main(["critic", "--root", str(project), "--data", "six time points"]) == 0
+    capsys.readouterr()
+    text = (project / ".research" / "log.jsonl").read_text()
+    event = json.loads(text.splitlines()[-1])
+
+    assert event["event"] == "critic" and event["backend"] == "kimi" and event["raw_reply"] == reply
+    assert event["messages"][0]["role"] == "system" and event["messages"][0]["content"] == skill.CRITIC_SYSTEM_PROMPT
+    assert event["verified_findings"][0]["severity"] == "REVISE"
+    assert "sk-secret-123456789" not in text
 
 
 # ----- plugin.json passes only keys that main.py reads, from declared userConfig options -----
