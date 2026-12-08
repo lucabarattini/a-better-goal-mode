@@ -1,4 +1,4 @@
-![A better goal mode](web/media/banner.jpeg)
+![A better goal mode](web/media/readme-banner.jpeg)
 
 # a-better-goal-mode
 
