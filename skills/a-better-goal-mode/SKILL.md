@@ -24,6 +24,7 @@ Follow steps 0 to 7 in order. Do not skip a step. Do not answer before step 4.
 
 - First, log the run: call the `log` tool with `event: start` and the user's question as `text`, or run `python3 <MAIN> log start - <<'Q'` ... `Q`. Skip this if neither exists (the online demo logs by itself).
 - If you have not explored this repo in this conversation, read: README, AGENTS.md or CLAUDE.md, the file tree (respect `.gitignore`), the first lines of the data files, the main scripts, and `git log -15 --oneline`.
+- Open the script that produces the input of the question and read how it defines things: thresholds, filters, scores and the names in its output. A file the answer builds on is never a black box.
 - If you already did, run `git status` and `git log -5 --oneline` and reread only the changed files.
 - If there is no repo (empty `project/`), skip this step.
 - Write nothing in this step.
@@ -73,6 +74,7 @@ Write a tagged draft first. Do not show it to the user: it only goes to `check_c
 Plan before you write:
 - From `.research/notes.md`, list every paper that bears on the question and what it gives: a tool, a method, a dataset, a threshold. The answer is built from these. A step that names a method or a tool cites the paper it comes from.
 - From step 0, list the user's own inputs for this question: the files, tables, columns, genome or assembly, scripts and outputs already in the repo. The steps start from them by name.
+- Name the user's own definitions that the answer depends on (the thresholds and scores of the script that makes its input) and say in one line whether the recommendation holds under them, or which one it would change.
 - If most steps would be `[REASONING]`, you are not using the papers: go back to the notes.
 
 Answer only the question that was asked: no steps before or after it unless the user asked for them. Be direct. The first sentence is the answer itself: the concrete method and tools, in order, for this user's data. Never a general principle. Shape of the draft:

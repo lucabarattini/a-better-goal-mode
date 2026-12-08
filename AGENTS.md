@@ -484,3 +484,12 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   log: Codex's own memory (MEMORY.md, <oai-mem-citation> with the earlier nissle-scout rollout) leaked into the
   nissle-scout-2.0 run, so eval runs in Codex must have memories off. Version 0.4.2.
 - 2026-12-08 (owner): IDE welcome card moved up (trace top padding 10 px, no top margin) and a couple of px smaller (title 16, step titles 13, suggestions 12); its suggestions are the two demo questions, phrased "these papers".
+- 2026-12-08: third real run (nissle-scout-2.0, Claude Code, 0.4.2, 11 min 43 s): 16 verified citations vs 6
+  reasoning steps, 6 of 19 papers, PASS both rounds, critic 1 BLOCK (PromoterAtlas's 50 nt is a one-sided
+  training filter, not an operon boundary rule) correctly applied. The answer names the user's own files
+  (candidate_promoters_<cell_line>.tsv, gene_metadata.tsv, counts_norm.tsv, MAX_INTERGENIC_DISTANCE,
+  featureCounts -s 0) but treats scripts/60_candidates_gene.py as a black box: it never uses the scoring that
+  defines the shortlist (geometric mean of strength, specificity, consistency; MIN_BASE_MEAN; MAX_REPLICATE_CV;
+  anti-flip; profile tags). Fix: step 0 reads the script that produces the question's input and how it defines
+  its thresholds and scores; step 4 names those definitions and says whether the recommendation holds under
+  them. Run comparison written for the owner's design doc (not committed). Version 0.4.3.
