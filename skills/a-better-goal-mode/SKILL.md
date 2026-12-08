@@ -76,6 +76,7 @@ Plan before you write:
 - Never open a large file whole: `notes.md` and a notebook can be hundreds of KB and the read fails. Grep for the terms of the question first, then Read only the matching part with offset and limit.
 - From step 0, list the user's own inputs for this question: the files, tables, columns, genome or assembly, scripts and outputs already in the repo. The steps start from them by name.
 - Name the user's own definitions that the answer depends on (the thresholds and scores of the script that makes its input) and say in one line whether the recommendation holds under them, or which one it would change.
+- Spell every file, column and constant exactly as the repo spells it. If you propose a file that does not exist yet, say so and name it the way the neighbouring stages are named.
 - If most steps would be `[REASONING]`, you are not using the papers: go back to the notes.
 
 Answer only the question that was asked: no steps before or after it unless the user asked for them. Be direct. The first sentence is the answer itself: the concrete method and tools, in order, for this user's data. Never a general principle. Shape of the draft:
@@ -99,6 +100,7 @@ Answer only the question that was asked: no steps before or after it unless the 
   - `[REASONING]` for your own inference;
   - `[HYPOTHESIS]` for something nobody has shown.
 - Quotes are copied character by character from the ingested file, at least 8 words (pick the shortest one that carries the point), from the page in the nearest `<!-- page N -->` comment above the text.
+- Get each quote by grepping the ingested file for a distinctive phrase and copying from that output, never by retyping from memory: a retyped quote fails `check_citation` and costs another round.
 - Never cite from memory or from the web.
 
 ## 5 VERIFY

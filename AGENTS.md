@@ -567,3 +567,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-08 (owner): the scroll snap is gone. Scrolling never enters or leaves full screen; the IDE goes
   full screen only from the title-bar button or the "Try it" links, and Escape or the button leaves it.
   bindScrollStage no longer listens to scroll, wheel or touchmove, so the page always scrolls freely.
+- 2026-12-08: two more rules from the same run. The answer invented scripts/50_dge.py while the project
+  names that stage 50_differential_expression (the notebook of that name is in the repo), so step 4 now says
+  to spell files, columns and constants exactly as the repo does and to name a proposed new file after its
+  neighbouring stages. check_citation needed three failed rounds (11/12, 11/13, 1/3) before PASS because
+  quotes were retyped from memory, so step 4 says to grep the ingested file for a distinctive phrase and
+  copy from that output. Checked and withdrawn: counting_summary.tsv is real (STAGE3_SUMMARY_TSV_FILENAME in
+  src/config.py). Version 0.4.6.
