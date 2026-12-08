@@ -540,3 +540,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   Explorer leftovers are gone from web/app.js (parseGitignore, isIgnored, walkDirectory, filesFromInput,
   filterProject, confirmProject, uploadProject, openFolder, cloneRepo, sha256, estimatePages, choosePdfs,
   showConvertDialog) together with the papers_status handler and the clone, convert and upload dialogs.
+- 2026-12-08 (owner): the IDE has its left column back, now only the papers: load_demo_papers sends a
+  paper_list event (slug, title, pages) and a click sends paper_open, which returns our own Opus reading
+  notes for that paper in a new Paper tab of the bottom panel. The hard rule holds: the site still never
+  serves paper text or PDFs, only our summaries. Welcome lede removed; the two cases are labelled
+  "Question #1" and "Question #2" with a 16 px title and a 14 px question; the paper-only column keeps the
+  three questions the owner chose (K-12 transfer, false positives in genome scans, sigma-factor coverage).

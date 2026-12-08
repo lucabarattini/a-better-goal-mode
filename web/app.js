@@ -99,6 +99,8 @@ function handleEvent(event) {
     tool_result: () => finishTool(event),
     question: () => renderQuestions(event),
     paper: () => renderPaper(event),
+    paper_list: () => renderPaperList(event.papers),
+    paper_view: () => renderPaperView(event),
     citations: () => renderCitations(event.result),
     critique: () => renderCritique(event.items),
     done: () => renderDone(event),
@@ -594,7 +596,7 @@ function addRow(table, values, cellTag = "td") {
 // ----- Show one bottom panel tab -----
 function showPanel(name) {
   document.querySelectorAll(".panel-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.panel === name));
-  for (const key of ["citations", "critique", "output"]) {
+  for (const key of ["citations", "critique", "output", "paper"]) {
     $(`panel-${key}`).hidden = key !== name;
   }
   $("ide").classList.remove("no-panel");
@@ -748,6 +750,45 @@ function buildTreeLevel(node, prefix, depth) {
   }
   return fragment;
 }
+
+// ----- The session papers, listed in the sidebar and readable one at a time -----
+function renderPaperList(papers) {
+  const list = $("paper-list");
+  if (!list) return;
+
+  list.replaceChildren();
+  $("paper-count").textContent = papers.length ? String(papers.length) : "";
+  for (const paper of papers) {
+    const row = el("button", "paper-row cached");
+    row.type = "button";
+    row.dataset.name = paper.slug;
+    row.append(el("span", "dot"), el("span", "label", paper.title));
+    row.title = `${paper.title} (${paper.pages} pages)`;
+    row.onclick = () => {
+      document.querySelectorAll(".paper-row").forEach((other) => other.classList.toggle("chosen", other === row));
+      sendJson({ type: "paper_open", slug: paper.slug });
+      showPanel("paper");
+    };
+    list.append(row);
+  }
+}
+
+
+// ----- Our reading notes for one paper, never the paper text -----
+function renderPaperView(event) {
+  const body = $("panel-paper");
+  body.replaceChildren();
+  body.append(el("h4", "paper-head", event.title), el("p", "paper-meta", `${event.pages} pages`));
+
+  if (!event.notes) {
+    body.append(el("p", "empty", "No reading notes for this paper yet."));
+    return;
+  }
+  const notes = el("div", "paper-notes");
+  renderMarkdown(notes, event.notes);
+  body.append(notes);
+}
+
 
 // ----- Paper conversion progress in the sidebar -----
 function renderPaper(event) {

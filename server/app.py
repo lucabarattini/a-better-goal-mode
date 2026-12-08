@@ -72,6 +72,7 @@ ALWAYS_ALLOWED = {
     "mcp__abgm__critic",
 }
 READ_TOOLS = {"Read", "Grep", "Glob"}
+INGESTED_DIR_NAME = "ingested-papers"
 TUTORIAL_CASES = {
     "de-genes": "Nissle-Scout, the RNA-seq pipeline up to read counting",
     "promoters": "Nissle-Scout, the RNA-seq pipeline up to ranked candidate genes",
@@ -206,6 +207,7 @@ class DemoSession:
             f"- {paper['filename']}: {paper['title']}" for paper in papers if not paper.get("duplicate_of")
         )
         (self.root / "papers" / "index.md").write_text(index + "\n", encoding="utf-8")
+        await self.send({"type": "paper_list", "papers": self.list_session_papers()})
         if missing:
             await self.send({"type": "status", "text": f"{len(missing)} demo papers are not in the cache yet."})
         await self.send_tree()
@@ -233,6 +235,29 @@ class DemoSession:
         await asyncio.to_thread(unpack)
 
         return TUTORIAL_CASES[case]
+
+    # ----- Title and page count of every ingested paper in the session -----
+    def list_session_papers(self):
+        folder = self.root / ".research" / INGESTED_DIR_NAME
+        papers = []
+
+        for path in sorted(folder.glob("*.md")) if folder.exists() else []:
+            meta, pages = skill.parse_ingested(path.read_text(encoding="utf-8"))
+            papers.append({"slug": path.stem, "title": meta.get("title") or path.stem, "pages": len(pages)})
+
+        return papers
+
+    # ----- Our own reading notes for one paper, never the paper text -----
+    def read_paper_notes(self, slug):
+        if not self.notes_path.exists():
+            return ""
+
+        for section in self.notes_path.read_text(encoding="utf-8").split("\n## "):
+            head = section.lstrip("# ").splitlines()[0].strip() if section.strip() else ""
+            if head == slug:
+                return ("## " + section.lstrip("# ")).strip()
+
+        return ""
 
     # ----- Copy one cached ingested file (and its notes, if any) into the session -----
     def place_cached_paper(self, sha256):
@@ -558,6 +583,11 @@ class DemoSession:
             await self.start_conversions(bool(message.get("rerun")))
         elif kind == "run":
             asyncio.create_task(self.run_agent_safely(str(message.get("question", ""))))
+        elif kind == "paper_open":
+            slug = str(message.get("slug", ""))
+            papers = {paper["slug"]: paper for paper in self.list_session_papers()}
+            if slug in papers:
+                await self.send({"type": "paper_view", **papers[slug], "notes": self.read_paper_notes(slug)})
         elif kind == "answer":
             self.receive_answers(str(message.get("id")), message.get("answers") or {})
 
