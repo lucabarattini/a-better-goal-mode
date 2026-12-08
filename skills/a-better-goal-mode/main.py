@@ -695,7 +695,8 @@ def verify_critique(items, pages_by_slug):
 
 
 # ----- Load keys from the environment first, then from the credentials file -----
-def load_credentials(path=CREDENTIALS_PATH):
+def load_credentials(path=None):
+    path = Path(path) if path else CREDENTIALS_PATH
     values = {}
 
     if path.exists():
