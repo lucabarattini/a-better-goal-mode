@@ -69,8 +69,8 @@ uv run abgm-server
 
 | Concept | Group | Where |
 |---|---|---|
-| Generator/Critic | Multi-Agent | `skills/a-better-goal-mode/main.py` (`run_critic`, `verify_critique`), `server/critic.py`: Kimi K3 reviews Claude, and every quote the critic gives is checked against the pages. |
-| Parallel fan-out | Multi-Agent | `skills/a-better-goal-mode/SKILL.md` step 2: one subagent per each paper, working towards the goal of reading every page. |
-| Your own MCP server | Coding Agents | `server/mcp_setup.py` serves the skill over MCP, and `main.py mcp` is the local stdio server the plugin starts, so your keys never reach the model. |
-| Human-in-the-loop | Tools and Harnesses | `SKILL.md` step 3 and `DemoSession.ask_user` in `server/app.py`: it has to ask before it answers. |
-| Guardrails | Tools and Harnesses | `can_use_tool` in `server/app.py` keeps the agent inside the session folder and lets it write one file only; `scan_injection` in `main.py` flags any instruction hidden in a paper; `check_citations` compares every quote with the page it claims, and one mismatch fails the whole answer. |
+| Generator/Critic | Multi-Agent | `main.py` (`run_critic`, `verify_critique`), `server/critic.py` |
+| Parallel fan-out | Multi-Agent | `SKILL.md` step 2, one subagent per paper |
+| Your own MCP server | Coding Agents | `server/mcp_setup.py`, and `main.py mcp` locally |
+| Human-in-the-loop | Tools and Harnesses | `SKILL.md` step 3, `DemoSession.ask_user` in `server/app.py` |
+| Guardrails | Tools and Harnesses | `can_use_tool` in `server/app.py`, `scan_injection` and `check_citations` in `main.py` |
