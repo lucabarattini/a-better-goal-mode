@@ -127,6 +127,8 @@ section[id] { scroll-margin-top: 110px; }
 .snippet-notes { padding: 18px 32px 22px; border-top: 1px solid var(--bd); }
 .snippet-note { margin: 6px 0; font-size: 16px; color: var(--tx2); }
 .snippet-note code { font-family: var(--mono); font-size: 14px; padding: 2px 8px; border-radius: 5px; background: var(--hv); color: var(--tx); }
+.snippet-asks { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 8px; }
+.snippet-asks code { display: block; padding: 10px 14px; border-radius: 8px; font-family: var(--mono); font-size: 14px; line-height: 1.55; background: var(--hv); color: var(--tx); white-space: normal; }
 
 .btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); color: var(--tx); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .btn:hover:not(:disabled) { background: var(--hv); text-decoration: none; }

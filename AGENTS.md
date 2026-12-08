@@ -462,3 +462,4 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   Code's ~/.claude/projects/<project>/<session>.jsonl. Plugin version 0.4.0.
 - 2026-12-08 (owner): Star on GitHub removed from the floating pill nav (the big hero button stays); hero title is now "A Better Goal Mode". bindNavPill no longer references .star-btn.
 - 2026-12-08 (owner): Install panel enlarged (max 1120 px, 40 px tabs, 22 px logos, 17 px commands, 16 px notes, bigger heading); Codex logo supplied by the owner added as web/media/logos/codex.png.
+- 2026-12-08 (owner): each install tab lists the two demo questions (Nissle promoters of DE genes; DE between duodenal and esophageal cancer cell lines, 3 replicates), with the right prefix per harness: /a-better-goal-mode (Claude Code), $a-better-goal-mode (Codex), "Use the a-better-goal-mode skill." (Antigravity, OpenClaw).
