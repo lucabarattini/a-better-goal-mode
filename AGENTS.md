@@ -448,3 +448,7 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   no conversion or reading is repeated. 41 tests pass with the original pixi env. Ground truth for the eval:
   nissle-scout stage 70 and handover section 7 (tried and rejected). The original nissle-scout handover now
   records the two-medium pivot (HuTu80 and OE21 only, 12 libraries, commits 100a26f, fc7a7cd, 3fbaffd).
+- 2026-12-08 (owner): "Watch out" is optional, only when a real risk would change what the user does. Tags
+  ([PAPER], [REASONING], [HYPOTHESIS]) stay in the internal draft that goes to check_citation and critic, but
+  the answer shown to the user is clean: numbered references [1] with a Sources list (short title, page,
+  exact quote) at the end, no [REASONING] tags, hypotheses in plain words. Plugin version 0.3.1.

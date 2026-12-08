@@ -67,7 +67,9 @@ Pages covered: 1-14
 
 ## 4 ANSWER
 
-Answer only the question that was asked: no steps before or after it unless the user asked for them. Be short and direct. Use this shape:
+Write a tagged draft first. Do not show it to the user: it only goes to `check_citation` (step 5) and `critic` (step 6). The user sees the clean version of step 7.
+
+Answer only the question that was asked: no steps before or after it unless the user asked for them. Be short and direct. Shape of the draft:
 
 ```
 **In short:** <one or two sentences: what to do>
@@ -75,15 +77,14 @@ Answer only the question that was asked: no steps before or after it unless the 
 **Do this:**
 1. <one action, in the imperative: tool, parameter, input file> <tag>
 2. ...
-
-**Watch out:** <at most 3 bullets, only real risks for this user's data>
 ```
 
 - At most 7 steps. Each step is at most 2 sentences and names something concrete the user can run or decide.
 - At most one `[PAPER]` quote per step: the strongest one. No background, no literature review, no list of alternatives the user did not ask for.
+- Add a short **Watch out** part only when there is a real risk for this user's data that would change what they do (at most 3 bullets). Otherwise leave it out.
 - About 300 words outside the quotes. If more is really needed, say what you left out in one line at the end.
 - Answer in the user's language. Tags stay in English.
-- Tag every claim:
+- Tag every claim in the draft:
   - `[PAPER <slug> p.<n> "<exact quote>"]` or `[PAPER <slug> p.<n>-<m> "<exact quote>"]` for a quote spanning pages;
   - `[REASONING]` for your own inference;
   - `[HYPOTHESIS]` for something nobody has shown.
@@ -106,10 +107,14 @@ Answer only the question that was asked: no steps before or after it unless the 
 
 ## 7 DONE
 
-Show, in this order:
-1. the final tagged answer;
-2. one line: `Citations: RESULT: PASS (<n>/<n>)`, and the table only for lines that needed a fix;
-3. one line per BLOCK or REVISE: what you changed.
+Show the user the clean version of the verified draft, with the same content and no tags:
+- Replace each `[PAPER ...]` tag with a number in square brackets, `[1]`, `[2]`, and list the sources once at the end: `[1] <short paper title>, p.<n>: "<exact quote>"`.
+- Drop `[REASONING]` tags. Turn each `[HYPOTHESIS]` into plain words in the sentence ("not tested yet", "likely but unproven").
+- Do not add or change claims while cleaning. If you must, run step 5 on the draft again.
+
+Then add:
+1. one line: `Citations: RESULT: PASS (<n>/<n>)`, and the table only for lines that needed a fix;
+2. one line per BLOCK or REVISE: what you changed.
 
 ## Rules
 
