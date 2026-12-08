@@ -502,3 +502,14 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   has a bottom fade mask over the last 18 px, which eats the whole element when the text is short. Fixed with
   20 px of bottom padding, so the fade always falls on empty space. (3) The agent called ListAgents, which the
   policy denies; it is not in ALWAYS_ALLOWED and stays denied. Version 0.4.4.
+- 2026-12-08: second live online run finished properly (PASS 17/17, Kimi 1 BLOCK 3 REVISE 3 NOTE, 573 s,
+  2.633 USD). Four fixes from the owner's feedback. (1) The thinking body stayed empty: the thinking_delta
+  stream carries no text here, so forward_message now also sends the complete ThinkingBlock.thinking from the
+  AssistantMessage when nothing was streamed (streamed_thinking flag). (2) The critic raised a false BLOCK
+  saying the user's files (candidate_promoters_*.tsv, gene_metadata.tsv, MAX_INTERGENIC_DISTANCE) "do not
+  exist": it never receives the repo. CRITIC_SYSTEM_PROMPT now states it cannot see the repository and must
+  never call file names, paths, columns or config constants fabricated. (3) The bottom panel is 40vh,
+  min 220 px, max 60vh and vertically resizable, so citations and critique show more rows. (4) While the
+  agent runs the page cannot leave full screen (wheel and Escape are ignored) and body scrolling is locked.
+  Not done: scaling the IDE down as the answer grows (owner idea; a zoom would blur the text, the taller
+  panel and the locked full screen cover the need). Version 0.4.5.

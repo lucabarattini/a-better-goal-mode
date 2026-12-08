@@ -1246,7 +1246,7 @@ function bindScrollStage() {
 
     if (!full && down && box.top < window.innerHeight - INCH && box.top > 0) snapIn();
     else if (!full && up && box.bottom > INCH && box.top < 0) snapIn();
-    else if (full && (box.top > INCH || box.bottom < window.innerHeight - INCH)) setFull(false);
+    else if (full && !state.running && (box.top > INCH || box.bottom < window.innerHeight - INCH)) setFull(false);
   };
 
   window.addEventListener("scroll", () => {
@@ -1259,7 +1259,7 @@ function bindScrollStage() {
   window.addEventListener("touchmove", holdScroll, { passive: false });
   $("toggle-full").onclick = () => (stage.classList.contains("full") ? setFull(false) : snapIn());
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && stage.classList.contains("full") && !document.querySelector("dialog[open]")) setFull(false);
+    if (event.key === "Escape" && stage.classList.contains("full") && !state.running && !document.querySelector("dialog[open]")) setFull(false);
   });
   document.querySelectorAll('a[data-full="true"]').forEach((link) => {
     link.addEventListener("click", (event) => {

@@ -17,6 +17,7 @@ from claude_agent_sdk import (
     ClaudeSDKClient,
     ResultMessage,
     StreamEvent,
+    ThinkingBlock,
     ToolResultBlock,
     ToolUseBlock,
     UserMessage,
@@ -90,6 +91,7 @@ class DemoSession:
         self.last_check = None
         self.last_critique = None
         self.answer_text = []
+        self.streamed_thinking = False
         self.cost = 0.0
 
         for folder in ("project", "papers", ".research/ingested-papers", ".claude/skills/a-better-goal-mode"):
@@ -434,11 +436,17 @@ class DemoSession:
                 self.answer_text.append(delta.get("text", ""))
                 await self.send({"type": "text", "delta": delta.get("text", "")})
             elif delta.get("type") == "thinking_delta":
-                await self.send({"type": "thinking", "delta": delta.get("thinking", "")})
+                text = delta.get("thinking", "")
+                self.streamed_thinking = self.streamed_thinking or bool(text)
+                await self.send({"type": "thinking", "delta": text})
             return
 
         if isinstance(message, AssistantMessage):
             for block in message.content:
+                if isinstance(block, ThinkingBlock):
+                    if not self.streamed_thinking and block.thinking:
+                        await self.send({"type": "thinking", "delta": block.thinking})
+                    self.streamed_thinking = False
                 if isinstance(block, ToolUseBlock):
                     await self.send(
                         {

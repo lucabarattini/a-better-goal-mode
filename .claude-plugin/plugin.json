@@ -1,7 +1,7 @@
 {
   "name": "a-better-goal-mode",
   "displayName": "a better goal mode",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Reads the repo and every paper in full, asks multiple-choice questions with a recommended answer, answers with tagged claims, verifies every citation in code, and gets a cross-model critique.",
   "author": {
     "name": "Luca Barattini",
