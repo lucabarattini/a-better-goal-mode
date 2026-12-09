@@ -597,3 +597,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-09 (owner): the n8n style architecture infographic is in the repo as web/media/architecture.jpg
   and shown under "## Architecture" in README.MD (the owner's own empty section, filled in place) and in
   the owner's design.md. design.md stays untracked.
+- 2026-12-09 (owner): the site has an Architecture section right before Install, same shape as Install
+  (full viewport, centered 34-48 px title) but with no subtitle: just the heading and
+  web/media/architecture.jpg in a bordered card the same width as the install panel (1120 px).

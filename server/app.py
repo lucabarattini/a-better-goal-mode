@@ -278,9 +278,7 @@ class DemoSession:
             return
 
         notes = await asyncio.to_thread(cache.find_cached, "notes", sha256, NOTES_MODEL_ID)
-        await self.send(
-            {"type": "paper_view", **paper, "notes": notes.decode("utf-8").strip() if notes else ""}
-        )
+        await self.send({"type": "paper_view", **paper, "notes": notes.decode("utf-8").strip() if notes else ""})
 
     # ----- Our own reading notes for one paper, never the paper text -----
     def read_paper_notes(self, slug):

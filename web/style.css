@@ -104,6 +104,12 @@ section[id] { scroll-margin-top: 110px; }
 .hero-credit a { color: var(--tx2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--tx2) 40%, transparent); }
 .hero-credit a:hover { color: var(--tx); }
 
+.architecture { min-height: 100vh; padding-top: 96px; padding-bottom: 72px; display: flex; flex-direction: column; justify-content: center; }
+.architecture .section-head { text-align: center; margin-bottom: 28px; }
+.architecture .section-head h2 { font-size: clamp(34px, 4vw, 48px); margin: 0; }
+.architecture-figure { width: 100%; max-width: 1120px; margin: 0 auto; border: 1px solid var(--bd); border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }
+.architecture-figure img { display: block; width: 100%; height: auto; }
+
 .install { min-height: 100vh; padding-top: 96px; padding-bottom: 72px; display: flex; flex-direction: column; justify-content: center; }
 .install .snippet { width: 100%; }
 .install .section-head { text-align: center; }
