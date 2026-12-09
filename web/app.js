@@ -920,10 +920,7 @@ function useDemoPapers() {
 function run(question) {
   const text = question.trim();
   if (!text || state.running) return;
-  if (!state.papers) {
-    addError("Choose the demo papers or upload PDFs first.");
-    return;
-  }
+  if (!state.papers) useDemoPapers();
 
   if (!state.codebase) {
     sendJson({ type: "codebase", mode: "none" });

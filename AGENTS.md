@@ -606,3 +606,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   /static/app.js are requested with ?v=3, index.html is served with cache-control: no-cache so a new
   version number always reaches the browser, the figure is a plain div (no default figure margins) and
   the img carries display/width/height inline, so it stays inside the card even with an old stylesheet.
+- 2026-12-09 (owner): clicking one of the three paper-only questions and pressing Enter answered
+  "Choose the demo papers or upload PDFs first". run() now calls useDemoPapers() when no corpus was
+  picked, so any question defaults to the 21 demo papers. Asset version bumped to v=4.
