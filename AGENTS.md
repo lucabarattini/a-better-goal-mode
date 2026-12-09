@@ -600,3 +600,9 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-09 (owner): the site has an Architecture section right before Install, same shape as Install
   (full viewport, centered 34-48 px title) but with no subtitle: just the heading and
   web/media/architecture.jpg in a bordered card the same width as the install panel (1120 px).
+- 2026-12-09: the owner saw the architecture picture at its intrinsic 3200 px, overflowing to the right,
+  while Install looked right: his browser was using a cached style.css (StaticFiles sends no max-age,
+  so a browser may reuse it heuristically without revalidating). Fixes: /static/style.css and
+  /static/app.js are requested with ?v=3, index.html is served with cache-control: no-cache so a new
+  version number always reaches the browser, the figure is a plain div (no default figure margins) and
+  the img carries display/width/height inline, so it stays inside the card even with an old stylesheet.

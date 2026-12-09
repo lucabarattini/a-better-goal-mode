@@ -863,7 +863,7 @@ def add_noindex_header(app):
 
 # ----- GET /: the site -----
 async def serve_index(request):
-    return FileResponse(WEB_DIR / "index.html")
+    return FileResponse(WEB_DIR / "index.html", headers={"cache-control": "no-cache"})
 
 
 # ----- GET /health -----

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>A better goal mode</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
   <nav class="topnav" id="topnav" aria-label="Main">
@@ -33,9 +33,9 @@
     <div class="section-head">
       <h2>Architecture</h2>
     </div>
-    <figure class="architecture-figure">
-      <img src="/static/media/architecture.jpg" alt="From your papers to the final answer: convert with Marker, read every page with one agent per paper, check the coverage in code, ask you up to five questions, draft the answer, verify every quote, send it to a rival model as critic, fix and check again." width="3200" height="1800">
-    </figure>
+    <div class="architecture-figure">
+      <img style="display:block;width:100%;height:auto" src="/static/media/architecture.jpg" alt="From your papers to the final answer: convert with Marker, read every page with one agent per paper, check the coverage in code, ask you up to five questions, draft the answer, verify every quote, send it to a rival model as critic, fix and check again." width="3200" height="1800">
+    </div>
   </section>
 
   <section id="quickstart" class="section install">
@@ -206,6 +206,6 @@ curl -fsSL https://abettergoalmode.cloud.run/skill/main.py -o /tmp/abgm.py &amp;
 
 
   <div id="tooltip" class="tooltip" hidden></div>
-  <script src="/static/app.js" type="module"></script>
+  <script src="/static/app.js?v=3" type="module"></script>
 </body>
 </html>
