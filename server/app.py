@@ -254,7 +254,14 @@ class DemoSession:
 
         for path in sorted(folder.glob("*.md")) if folder.exists() else []:
             meta, pages = skill.parse_ingested(path.read_text(encoding="utf-8"))
-            papers.append({"slug": path.stem, "title": meta.get("title") or path.stem, "pages": len(pages)})
+            papers.append(
+                {
+                    "slug": path.stem,
+                    "title": meta.get("title") or path.stem,
+                    "pages": len(pages),
+                    "sha256": meta.get("sha256") or "",
+                }
+            )
 
         return papers
 
@@ -424,8 +431,10 @@ class DemoSession:
         async def check_citation(args):
             pages, ocr, _ = skill.load_corpus(root)
             result = skill.check_citations(args["answer"], pages, ocr, skill.load_notes_coverage(root))
+            await asyncio.to_thread(skill.append_log, root, "check_citation", draft=args["answer"], result=result)
             self.last_check = result
             await self.send({"type": "citations", "result": result})
+            await self.send_log()
 
             return {"content": [{"type": "text", "text": skill.format_report(result)}]}
 
@@ -450,6 +459,7 @@ class DemoSession:
             except skill.AbortError as error:
                 return {"content": [{"type": "text", "text": f"CRITIC: SKIPPED ({skill.redact(error)})"}]}
             items = skill.verify_critique(items, pages)
+            await asyncio.to_thread(skill.append_log, root, "critic", answer=args["answer"], verified_findings=items)
             self.last_critique = items
             await self.send({"type": "critique", "items": items})
 
@@ -516,6 +526,7 @@ class DemoSession:
             "mcp__abgm__check_citation and mcp__abgm__critic tools for steps 5 and 6."
         )
         started = time.monotonic()
+        await asyncio.to_thread(skill.append_log, self.root, "start", text=question.strip(), codebase=self.codebase)
         await self.send({"type": "status", "text": "Agent started"})
 
         async with ClaudeSDKClient(options=self.build_agent_options()) as client:
@@ -533,6 +544,7 @@ class DemoSession:
                 "result": (self.last_check or {}).get("result", "NO CHECK"),
             }
         )
+        await asyncio.to_thread(skill.append_log, self.root, "final", text="".join(self.answer_text).strip())
         await self.send_log()
 
     # ----- Translate one SDK message into compact browser events, never full file contents -----

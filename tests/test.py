@@ -576,6 +576,24 @@ def test_demo_pdf_route(tmp_path, monkeypatch):
     assert unknown.status_code == 404
 
 
+# ----- The session paper list keeps the hash, so a paper still opens as a PDF after a question -----
+def test_session_papers_keep_the_hash(demo_session):
+    import asyncio
+
+    sha256 = "a" * 64
+    markdown = skill.build_ingested_md("A paper", "a.pdf", sha256, ["page one", "page two"], set(), [])
+    (demo_session.root / ".research" / "ingested-papers" / "a-paper-aaaaaa.md").write_text(markdown)
+
+    papers = demo_session.list_session_papers()
+    assert papers == [{"slug": "a-paper-aaaaaa", "title": "A paper", "pages": 2, "sha256": sha256}]
+
+    skill.append_log(demo_session.root, "start", text="a question")
+    asyncio.run(demo_session.send_log())
+    logs = [event for event in demo_session.sent if event["type"] == "log"]
+
+    assert logs[-1]["lines"] == 1 and '"start"' in logs[-1]["text"]
+
+
 # ----- Sandbox probes: everything outside the policy is denied -----
 def test_demo_tool_policy(demo_session):
     import asyncio

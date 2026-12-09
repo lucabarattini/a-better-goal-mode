@@ -587,3 +587,10 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
 - 2026-12-08 (owner decision, overrides the earlier rule): clicking a paper in the IDE opens the real PDF
   in the middle of the IDE. serve_demo_pdf streams it from the private cache and refuses any hash not in
   the manifest; the trace moves behind a second tab. test_demo_pdf_route covers both cases.
+- 2026-12-09: two bugs from the owner's run. (1) The Log tab stayed empty: the demo's in-process
+  check_citation and critic tools call the skill functions directly, so they never went through the CLI
+  handlers that append to the log, and the agent did not call the `log` tool either. They now append
+  themselves, and run_agent writes the start event with the question and the final event with the answer,
+  so the log is complete whatever the agent does. (2) Clicking a paper stopped opening the PDF once a
+  question was picked: list_session_papers did not carry sha256, which openPdf needs. It now reads it from
+  the ingested header. test_session_papers_keep_the_hash covers both.
