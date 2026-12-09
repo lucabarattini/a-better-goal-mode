@@ -594,3 +594,6 @@ this (owner rejected it). The site stays plain HTML/CSS/JS served by Starlette (
   so the log is complete whatever the agent does. (2) Clicking a paper stopped opening the PDF once a
   question was picked: list_session_papers did not carry sha256, which openPdf needs. It now reads it from
   the ingested header. test_session_papers_keep_the_hash covers both.
+- 2026-12-09 (owner): the n8n style architecture infographic is in the repo as web/media/architecture.jpg
+  and shown under "## Architecture" in README.MD (the owner's own empty section, filled in place) and in
+  the owner's design.md. design.md stays untracked.

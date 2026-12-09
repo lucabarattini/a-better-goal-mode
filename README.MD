@@ -40,6 +40,9 @@ uv sync
 uv run abgm-server
 ```
 
+## Architecture
+
+![Architecture](web/media/architecture.jpg)
 
 ## Three tasks for the grader
 
