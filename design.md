@@ -38,7 +38,7 @@ Then, I mainly judged the output of the frontier model manually, based on two as
 
 ## Token cost
 
-Let's start from the inexpensive part: using the PDF to MD conversion API from Marker, it cost only two cents for 21 papers. What instead ended up being on another level of costs, was using a frontier model to answer the questions I gave as a sample. In this case, across multiple runs, I've spent between $2.37 and $3.28, with a run time of at least 10 minutes. I can attribute the timing to those questions being non-trivial.
+Let's start from the inexpensive part: using the PDF to MD conversion API from Marker, it cost only $1.16 for 21 papers. What instead ended up being on another level of costs, was using a frontier model to answer the questions I gave as a sample. In this case, across multiple runs, I've spent between $2.37 and $3.28, with a run time of at least 10 minutes. I can attribute the timing to those questions being non-trivial.
 
 ## Metrics
 
